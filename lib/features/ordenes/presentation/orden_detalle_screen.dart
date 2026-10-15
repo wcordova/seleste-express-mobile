@@ -9,6 +9,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/registro_tile.dart';
 import '../data/ordenes_api.dart';
 import '../domain/orden.dart';
+import 'indicadores_orden.dart';
 
 final ordenDetalleProvider = FutureProvider.family<OrdenDetalle, int>((
   ref,
@@ -76,6 +77,7 @@ class _Cuerpo extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(resumen.estadoTexto, style: texto.titleMedium),
+                IndicadoresOrden(orden: resumen),
                 const SizedBox(height: 8),
                 Text(resumen.rutaTexto, style: texto.titleLarge),
                 const SizedBox(height: 8),

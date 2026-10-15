@@ -1,0 +1,49 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:seleste_express_mobile/features/ordenes/domain/orden.dart';
+
+void main() {
+  Map<String, dynamic> json({
+    int estado = 1,
+    Object? tracking,
+    Object? consolidado,
+  }) {
+    return {
+      'orden': 12,
+      'anio': 2026,
+      'origen': 'GT',
+      'destino': 'US',
+      'estado': estado,
+      'tracking': tracking,
+      'consolidado': consolidado,
+      'ciudad_origen': 1,
+      'ciudad_destino': 2,
+      'cliente_origen': 3,
+      'cliente_destino': 4,
+      'cobro_origen_destino': 0,
+      'origen_nombres': 'Ana',
+      'origen_apellidos': 'López',
+      'destino_nombres': 'Luis',
+      'destino_apellidos': 'Pérez',
+    };
+  }
+
+  test('cancelada es el estado 3 y no muestra tracking', () {
+    final orden = OrdenResumen.fromJson(json(estado: 3, tracking: 1));
+    expect(orden.cancelada, isTrue);
+    expect(orden.estadoTexto, 'Cancelada');
+    expect(orden.trackingTexto, isNull);
+  });
+
+  test('una completada muestra tracking y consolidado', () {
+    final orden = OrdenResumen.fromJson(json(tracking: 2, consolidado: 8));
+    expect(orden.completada, isTrue);
+    expect(orden.trackingTexto, 'Recibida');
+    expect(orden.consolidado, 8);
+  });
+
+  test('sin tracking la completada dice sin enviar', () {
+    final orden = OrdenResumen.fromJson(json());
+    expect(orden.trackingTexto, 'Sin enviar');
+    expect(orden.consolidado, isNull);
+  });
+}

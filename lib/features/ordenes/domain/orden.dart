@@ -19,6 +19,8 @@ class OrdenResumen {
     required this.destinoApellidos,
     this.anio,
     this.embarque,
+    this.tracking,
+    this.consolidado,
   });
 
   final int orden;
@@ -31,6 +33,8 @@ class OrdenResumen {
   final int clienteOrigen;
   final int clienteDestino;
   final int? embarque;
+  final int? tracking;
+  final int? consolidado;
   final int cobroOrigenDestino;
   final String origenNombres;
   final String origenApellidos;
@@ -39,15 +43,27 @@ class OrdenResumen {
 
   bool get iniciada => estado == 0;
   bool get completada => estado == 1;
-  bool get cancelada => estado == 9;
+  bool get cancelada => estado == 3;
   bool get cobraEnDestino => cobroOrigenDestino == 1;
 
   String get estadoTexto {
     return switch (estado) {
       0 => 'Iniciada',
       1 => 'Completada',
-      9 => 'Cancelada',
+      3 => 'Cancelada',
       _ => 'Estado $estado',
+    };
+  }
+
+  String? get trackingTexto {
+    if (!completada) {
+      return null;
+    }
+    return switch (tracking) {
+      1 => 'Enviada',
+      2 => 'Recibida',
+      3 => 'Finalizada',
+      _ => 'Sin enviar',
     };
   }
 
@@ -69,6 +85,8 @@ class OrdenResumen {
       clienteOrigen: asInt(json['cliente_origen']),
       clienteDestino: asInt(json['cliente_destino']),
       embarque: asIntOrNull(json['embarque']),
+      tracking: asIntOrNull(json['tracking']),
+      consolidado: asIntOrNull(json['consolidado']),
       cobroOrigenDestino: asInt(json['cobro_origen_destino']),
       origenNombres: asString(json['origen_nombres']),
       origenApellidos: asString(json['origen_apellidos']),

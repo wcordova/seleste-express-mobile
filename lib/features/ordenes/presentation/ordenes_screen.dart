@@ -9,6 +9,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/registro_tile.dart';
 import '../data/ordenes_api.dart';
 import '../domain/orden.dart';
+import 'indicadores_orden.dart';
 
 final filtroOrdenesProvider = StateProvider<int?>((ref) => 0);
 
@@ -121,7 +122,7 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
               children: [
                 _chip('Iniciadas', 0, filtro),
                 _chip('Completadas', 1, filtro),
-                _chip('Canceladas', 9, filtro),
+                _chip('Canceladas', 3, filtro),
                 _chip('Todas', null, filtro),
               ],
             ),
@@ -146,7 +147,7 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
     return switch (estado) {
       0 => const Color(0xFFFFF4D6),
       1 => const Color(0xFFE5F6EA),
-      9 => const Color(0xFFFDECEC),
+      3 => const Color(0xFFFDECEC),
       _ => null,
     };
   }
@@ -156,7 +157,7 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
     return switch (estado) {
       0 => const Color(0xFF8A6200),
       1 => const Color(0xFF1F7A3A),
-      9 => const Color(0xFFB42318),
+      3 => const Color(0xFFB42318),
       _ => scheme.onSurfaceVariant,
     };
   }
@@ -206,7 +207,13 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
             titulo: Text(
               'Orden ${orden.orden}${orden.anio == null ? '' : ' · ${orden.anio}'}',
             ),
-            detalle: Text(orden.rutaTexto),
+            detalle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(orden.rutaTexto),
+                IndicadoresOrden(orden: orden),
+              ],
+            ),
             trailing: Text(
               orden.estadoTexto,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
