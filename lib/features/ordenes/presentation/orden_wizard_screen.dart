@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/json.dart';
 import '../../../core/mensajes.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/esqueleto.dart';
+import '../../../core/widgets/marca.dart';
 import '../../../core/widgets/registro_tile.dart';
 import '../../clientes/domain/cliente.dart';
 import '../../embarques/data/embarques_api.dart';
@@ -23,10 +25,18 @@ class OrdenWizardScreen extends ConsumerWidget {
     final clave = ordenId ?? 0;
     final wizard = ref.watch(wizardProvider(clave));
     return wizard.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(
+        appBar: AppBar(
+          flexibleSpace: const FondoBarra(),
+          title: Text(ordenId == null ? 'Nueva orden' : 'Orden $ordenId'),
+        ),
+        body: const EsqueletoDetalle(),
+      ),
       error: (error, _) => Scaffold(
-        appBar: AppBar(title: const Text('Orden')),
+        appBar: AppBar(
+          flexibleSpace: const FondoBarra(),
+          title: const Text('Orden'),
+        ),
         body: ErrorView(
           error: error,
           onRetry: () => ref.invalidate(wizardProvider(clave)),
@@ -49,6 +59,7 @@ class _Asistente extends ConsumerWidget {
     const pasos = ['Clientes', 'Ítems', 'Resumen'];
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const FondoBarra(),
         title: Text(
           data.ordenId == null ? 'Nueva orden' : 'Orden ${data.ordenId}',
         ),
@@ -56,68 +67,8 @@ class _Asistente extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Row(
-              children: [
-                for (var i = 0; i < pasos.length; i++)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 28,
-                            height: 28,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: i == data.paso
-                                  ? Theme.of(context).colorScheme.primary
-                                  : i < data.paso
-                                  ? Theme.of(
-                                      context,
-                                    ).colorScheme.primaryContainer
-                                  : Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: i <= data.paso
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Theme.of(context).colorScheme.outline,
-                              ),
-                            ),
-                            child: Text(
-                              '${i + 1}',
-                              style: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(
-                                    color: i == data.paso
-                                        ? Theme.of(
-                                            context,
-                                          ).colorScheme.onPrimary
-                                        : Theme.of(context).colorScheme.primary,
-                                  ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            pasos[i],
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelMedium
-                                ?.copyWith(
-                                  color: i == data.paso
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                  fontWeight: i == data.paso
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: _Pasos(pasos: pasos, actual: data.paso),
           ),
           if (data.error != null)
             Padding(
@@ -125,14 +76,46 @@ class _Asistente extends ConsumerWidget {
               child: MensajeError(texto: data.error!),
             ),
           Expanded(
-            child: switch (data.paso) {
-              0 => _PasoClientes(clave: clave, data: data),
-              1 => _PasoItems(clave: clave, data: data),
-              _ => _PasoResumen(clave: clave, data: data),
-            },
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: (child, animacion) => FadeTransition(
+                opacity: animacion,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0.04, 0),
+                    end: Offset.zero,
+                  ).animate(animacion),
+                  child: child,
+                ),
+              ),
+              child: KeyedSubtree(
+                key: ValueKey(data.paso),
+                child: switch (data.paso) {
+                  0 => _PasoClientes(clave: clave, data: data),
+                  1 => _PasoItems(clave: clave, data: data),
+                  _ => _PasoResumen(clave: clave, data: data),
+                },
+              ),
+            ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
+          Container(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              12,
+              16,
+              12 + MediaQuery.paddingOf(context).bottom,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Marca.azulProfundo.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+            ),
             child: Row(
               children: [
                 if (data.paso > 0)
@@ -162,6 +145,108 @@ class _Asistente extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _Pasos extends StatelessWidget {
+  const _Pasos({required this.pasos, required this.actual});
+
+  final List<String> pasos;
+  final int actual;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final texto = Theme.of(context).textTheme;
+    const duracion = Duration(milliseconds: 280);
+
+    Widget circulo(int i) {
+      final hecho = i < actual;
+      final activo = i == actual;
+      return AnimatedContainer(
+        duration: duracion,
+        curve: Curves.easeOutCubic,
+        width: activo ? 34 : 30,
+        height: activo ? 34 : 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: activo || hecho ? Marca.degradadoProfundo : null,
+          color: activo || hecho ? null : Colors.white,
+          shape: BoxShape.circle,
+          border: activo || hecho
+              ? null
+              : Border.all(color: scheme.outline, width: 1.5),
+          boxShadow: activo
+              ? [
+                  BoxShadow(
+                    color: Marca.azul.withValues(alpha: 0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: hecho
+            ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
+            : Text(
+                '${i + 1}',
+                style: texto.labelLarge?.copyWith(
+                  color: activo ? Colors.white : scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+      );
+    }
+
+    Widget linea(int i) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: Stack(
+            children: [
+              Container(height: 3, color: scheme.outlineVariant),
+              AnimatedFractionallySizedBox(
+                duration: duracion,
+                curve: Curves.easeOutCubic,
+                widthFactor: i < actual ? 1 : 0,
+                child: Container(height: 3, color: Marca.azul),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 34,
+          child: Row(
+            children: [
+              for (var i = 0; i < pasos.length; i++) ...[
+                if (i > 0) linea(i - 1),
+                circulo(i),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var i = 0; i < pasos.length; i++)
+              Text(
+                pasos[i],
+                style: texto.labelMedium?.copyWith(
+                  color: i == actual ? Marca.azul : scheme.onSurfaceVariant,
+                  fontWeight: i == actual ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -220,12 +305,14 @@ class _PasoClientesState extends ConsumerState<_PasoClientes> {
       padding: const EdgeInsets.all(16),
       children: [
         _Lado(
+          icono: Icons.trip_origin_rounded,
           titulo: 'Origen · Guatemala',
           cliente: widget.data.origen,
           onPressed: () => _buscar('GT', controlador.elegirOrigen),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 2),
         _Lado(
+          icono: Icons.place_outlined,
           titulo: 'Destino · Estados Unidos',
           cliente: widget.data.destino,
           onPressed: () => _buscar('US', controlador.elegirDestino),
@@ -275,29 +362,32 @@ class _PasoClientesState extends ConsumerState<_PasoClientes> {
 
 class _Lado extends StatelessWidget {
   const _Lado({
+    required this.icono,
     required this.titulo,
     required this.cliente,
     required this.onPressed,
   });
 
+  final IconData icono;
   final String titulo;
   final Cliente? cliente;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(titulo),
-        subtitle: Text(
-          cliente == null
-              ? 'Buscar o crear'
-              : '${cliente!.nombreCompleto}\n${cliente!.direccion}',
-        ),
-        isThreeLine: cliente != null,
-        trailing: const Icon(Icons.search),
-        onTap: onPressed,
+    return RegistroTile(
+      icono: icono,
+      titulo: Text(titulo),
+      detalle: Text(
+        cliente == null
+            ? 'Buscar o crear'
+            : '${cliente!.nombreCompleto}\n${cliente!.direccion}',
       ),
+      trailing: Icon(
+        cliente == null ? Icons.search_rounded : Icons.edit_outlined,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+      onTap: onPressed,
     );
   }
 }
@@ -338,8 +428,11 @@ class _PasoItems extends ConsumerWidget {
               ),
             ),
           ),
-        for (final item in data.items)
+        const SizedBox(height: 12),
+        for (final (i, item) in data.items.indexed)
           RegistroTile(
+            posicion: i,
+            icono: Icons.inventory_2_outlined,
             titulo: Text(item.titulo),
             detalle: Text(
               '${item.descripcion}\nVolumétrico ${dinero(item.pesoVolumetrico)} lb',
@@ -399,10 +492,35 @@ class _PasoResumen extends ConsumerWidget {
                       ? 'Sin embarque'
                       : 'Embarque ${data.embarqueId}',
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  '${data.items.length} ítems · total \$${dinero(_total)}',
-                  style: texto.titleLarge,
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        '${data.items.length} ítems',
+                        style: texto.titleSmall?.copyWith(
+                          color: Marca.azulProfundo,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '\$${dinero(_total)}',
+                        style: texto.headlineSmall?.copyWith(
+                          color: Marca.azulProfundo,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/json.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/esqueleto.dart';
+import '../../../core/widgets/marca.dart';
 import '../../catalogos/data/catalogos_api.dart';
 import '../../catalogos/domain/catalogo.dart';
 import '../../catalogos/presentation/catalogos_controller.dart';
@@ -261,10 +263,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         const <TipoProducto>[];
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const FondoBarra(),
         title: Text(widget.itemId == null ? 'Nuevo ítem' : 'Editar ítem'),
       ),
       body: !_listo
-          ? const Center(child: CircularProgressIndicator())
+          ? const EsqueletoDetalle()
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

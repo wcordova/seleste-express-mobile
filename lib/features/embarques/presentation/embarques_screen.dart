@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/registro_tile.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/embarques_api.dart';
@@ -179,7 +180,7 @@ class _EmbarquesScreenState extends ConsumerState<EmbarquesScreen> {
 
   Widget _lista(bool admin) {
     if (_cargando && _items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const EsqueletoLista();
     }
     if (_error != null && _items.isEmpty) {
       return ErrorView(error: _error!, onRetry: () => _cargar(reset: true));
@@ -204,6 +205,7 @@ class _EmbarquesScreenState extends ConsumerState<EmbarquesScreen> {
           }
           final embarque = _items[index];
           return RegistroTile(
+            posicion: index,
             icono: Icons.local_shipping_outlined,
             titulo: Text(
               embarque.descripcion.isEmpty

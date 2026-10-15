@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/marca.dart';
 import '../domain/orden.dart';
 
 class IndicadoresOrden extends StatelessWidget {
@@ -31,7 +32,7 @@ class IndicadoresOrden extends StatelessWidget {
             _Pildora(
               icono: Icons.layers_outlined,
               texto: 'Consolidado $consolidado',
-              tinta: const Color(0xFF0E3A5D),
+              tinta: Marca.azulProfundo,
             ),
           if (orden.vaSola)
             const _Pildora(
@@ -56,8 +57,8 @@ IconData _iconoTracking(int? tracking) {
 
 Color _tintaTracking(int? tracking) {
   return switch (tracking) {
-    1 => const Color(0xFF1F5F99),
-    2 => const Color(0xFF0E3A5D),
+    1 => Marca.azul,
+    2 => Marca.azulProfundo,
     3 => const Color(0xFF1F7A3A),
     _ => const Color(0xFF5C6B7A),
   };

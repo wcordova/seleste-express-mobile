@@ -9,6 +9,7 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/marca.dart';
 import '../data/ordenes_api.dart';
 import '../domain/orden.dart';
 
@@ -97,6 +98,7 @@ class _PdfScreenState extends ConsumerState<PdfScreen> {
     final listo = _bytes != null;
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const FondoBarra(),
         title: Text(
           _etiqueta ? 'Etiqueta #${widget.id}' : 'Guía #${widget.id}',
         ),
@@ -123,9 +125,36 @@ class _PdfScreenState extends ConsumerState<PdfScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(),
+            Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                _etiqueta
+                    ? Icons.label_outline_rounded
+                    : Icons.description_outlined,
+                size: 34,
+                color: Marca.azul,
+              ),
+            ),
+            const SizedBox(height: 18),
+            const SizedBox(
+              width: 140,
+              child: LinearProgressIndicator(
+                minHeight: 4,
+                borderRadius: BorderRadius.all(Radius.circular(4)),
+              ),
+            ),
             const SizedBox(height: 12),
-            Text('Cargando PDF', style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              'Generando PDF…',
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+            ),
           ],
         ),
       );

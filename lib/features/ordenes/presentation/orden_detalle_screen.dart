@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/json.dart';
 import '../../../core/providers.dart';
+import '../../../core/widgets/efectos.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/esqueleto.dart';
+import '../../../core/widgets/marca.dart';
 import '../../../core/widgets/registro_tile.dart';
 import '../data/ordenes_api.dart';
 import '../domain/orden.dart';
@@ -27,9 +30,12 @@ class OrdenDetalleScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detalle = ref.watch(ordenDetalleProvider(id));
     return Scaffold(
-      appBar: AppBar(title: Text('Orden $id')),
+      appBar: AppBar(
+        flexibleSpace: const FondoBarra(),
+        title: Text('Orden $id'),
+      ),
       body: detalle.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const EsqueletoDetalle(),
         error: (error, _) => ErrorView(
           error: error,
           onRetry: () => ref.invalidate(ordenDetalleProvider(id)),
@@ -67,60 +73,126 @@ class _Cuerpo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final resumen = orden.resumen;
     final texto = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final blanco = Colors.white.withValues(alpha: 0.88);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+        Aparecer(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+            decoration: BoxDecoration(
+              gradient: Marca.degradadoProfundo,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Marca.azulProfundo.withValues(alpha: 0.25),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(resumen.estadoTexto, style: texto.titleMedium),
-                IndicadoresOrden(orden: resumen),
-                const SizedBox(height: 8),
-                Text(resumen.rutaTexto, style: texto.titleLarge),
-                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    resumen.estadoTexto,
+                    style: texto.labelMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Text(
-                  resumen.cobraEnDestino
+                  resumen.rutaTexto,
+                  style: texto.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _Dato(
+                  icono: Icons.payments_outlined,
+                  texto: resumen.cobraEnDestino
                       ? 'Cobro en destino'
                       : 'Cobro en origen',
+                  color: blanco,
                 ),
                 if (resumen.embarque != null)
-                  Text('Embarque ${resumen.embarque}'),
+                  _Dato(
+                    icono: Icons.local_shipping_outlined,
+                    texto: 'Embarque ${resumen.embarque}',
+                    color: blanco,
+                  ),
+                IndicadoresOrden(orden: resumen),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Text('Ítems', style: texto.titleMedium),
-        const SizedBox(height: 8),
+        const SizedBox(height: 22),
+        Text(
+          'Ítems',
+          style: texto.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 10),
         if (orden.items.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text('Sin ítems.'),
           ),
-        for (final item in orden.items)
+        for (final (i, item) in orden.items.indexed)
           RegistroTile(
+            posicion: i + 1,
+            icono: Icons.inventory_2_outlined,
             titulo: Text(item.titulo),
             detalle: Text(
               '${item.descripcion}\n${dinero(item.peso)} lb · vol ${dinero(item.pesoVolumetrico)} lb',
             ),
-            trailing: Text('\$${dinero(item.importe)}'),
-          ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                'Total \$${dinero(orden.total)}',
-                style: texto.titleLarge,
-              ),
+            trailing: Text(
+              '\$${dinero(item.importe)}',
+              style: texto.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
+        Container(
+          margin: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            color: scheme.primaryContainer,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              Text(
+                'Total',
+                style: texto.titleMedium?.copyWith(
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '\$${dinero(orden.total)}',
+                style: texto.headlineSmall?.copyWith(
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         if (resumen.iniciada) ...[
           FilledButton(
             onPressed: () async {
@@ -214,5 +286,32 @@ class _Cuerpo extends ConsumerWidget {
     if (si == true) {
       accion();
     }
+  }
+}
+
+class _Dato extends StatelessWidget {
+  const _Dato({required this.icono, required this.texto, required this.color});
+
+  final IconData icono;
+  final String texto;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Icon(icono, size: 16, color: color),
+          const SizedBox(width: 6),
+          Text(
+            texto,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: color),
+          ),
+        ],
+      ),
+    );
   }
 }

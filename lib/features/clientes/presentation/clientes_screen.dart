@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/registro_tile.dart';
 import '../data/clientes_api.dart';
 import '../domain/cliente.dart';
@@ -162,7 +163,7 @@ class _ClientesScreenState extends ConsumerState<ClientesScreen> {
 
   Widget _cuerpo() {
     if (_cargando && _items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const EsqueletoLista();
     }
     if (_errorObjeto != null && _items.isEmpty) {
       return ErrorView(
@@ -204,6 +205,7 @@ class _ClientesScreenState extends ConsumerState<ClientesScreen> {
           }
           final cliente = _items[index];
           return RegistroTile(
+            posicion: index,
             icono: Icons.person_outline,
             titulo: Text(cliente.nombreCompleto),
             detalle: Text('${cliente.pais} · ${cliente.direccion}'),

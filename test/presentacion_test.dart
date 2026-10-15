@@ -15,7 +15,7 @@ void main() {
       Theme.of(
         tester.element(find.text('Seleste Express')),
       ).colorScheme.primary,
-      const Color(0xFF0E3A5D),
+      const Color(0xFF1F5FD1),
     );
 
     await tester.pumpWidget(
@@ -66,5 +66,42 @@ void main() {
       tester.widget<Card>(find.byType(Card)).color,
       const Color(0xFFFFF4D6),
     );
+  });
+
+  testWidgets('los chips sin seleccionar no usan texto blanco', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: Scaffold(
+          body: Row(
+            children: [
+              ChoiceChip(
+                label: const Text('Iniciadas'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+              ChoiceChip(
+                label: const Text('Completadas'),
+                selected: false,
+                onSelected: (_) {},
+              ),
+              FilterChip(
+                label: const Text('Sin enviar'),
+                selected: false,
+                onSelected: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Color? colorDe(String texto) => DefaultTextStyle.of(
+      tester.element(find.text(texto)),
+    ).style.color;
+
+    expect(colorDe('Iniciadas'), Colors.white);
+    expect(colorDe('Completadas'), isNot(Colors.white));
+    expect(colorDe('Sin enviar'), isNot(Colors.white));
   });
 }

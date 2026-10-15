@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/esqueleto.dart';
+import '../../../core/widgets/marca.dart';
 import '../../catalogos/domain/catalogo.dart';
 import '../../catalogos/presentation/catalogos_controller.dart';
 import '../data/clientes_api.dart';
@@ -146,14 +148,15 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
         widget.paisInicial == 'GT' || widget.paisInicial == 'US';
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const FondoBarra(),
         title: Text(
           widget.clienteId == null ? 'Nuevo cliente' : 'Editar cliente',
         ),
       ),
       body: !_listo
-          ? const Center(child: CircularProgressIndicator())
+          ? const EsqueletoDetalle()
           : catalogo.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const EsqueletoDetalle(),
               error: (error, _) => ErrorView(
                 error: error,
                 onRetry: () => ref.invalidate(catalogosProvider),

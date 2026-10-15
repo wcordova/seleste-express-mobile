@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/registro_tile.dart';
 import '../data/ordenes_api.dart';
 import '../domain/orden.dart';
@@ -248,7 +249,7 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
 
   Widget _lista() {
     if (_cargando && _items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const EsqueletoLista();
     }
     if (_error != null && _items.isEmpty) {
       return ErrorView(error: _error!, onRetry: () => _cargar(reset: true));
@@ -274,6 +275,7 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
           final orden = _items[index];
           final tinta = _tintaEstado(orden.estado);
           return RegistroTile(
+            posicion: index,
             color: _fondoEstado(orden.estado),
             icono: Icons.inventory_2_outlined,
             titulo: Text(

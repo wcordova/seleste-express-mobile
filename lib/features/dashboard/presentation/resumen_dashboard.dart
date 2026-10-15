@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/json.dart';
 import '../../../core/mensajes.dart';
+import '../../../core/widgets/efectos.dart';
+import '../../../core/widgets/esqueleto.dart';
 import '../../ordenes/presentation/ordenes_screen.dart';
 import '../data/dashboard_api.dart';
 import '../domain/dashboard.dart';
@@ -19,10 +21,7 @@ class ResumenDashboard extends ConsumerWidget {
 
     return resumen.when(
       skipLoadingOnRefresh: true,
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () => const EsqueletoDashboard(),
       error: (error, _) => Card(
         child: ListTile(
           leading: Icon(
@@ -70,30 +69,38 @@ class _Contenido extends ConsumerWidget {
       children: [
         Text(
           'Resumen · ${datos.etiqueta}',
-          style: texto.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: texto.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+          ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         if (mes != null) ...[
           Row(
             children: [
               Expanded(
                 child: _Kpi(
+                  icono: Icons.payments_outlined,
                   titulo: 'Ingresos',
                   valor: '\$ ${dinero(mes.ingresosUsd)}',
                   detalle: _variacion(mes.ingresosVariacion),
+                  tendencia: mes.ingresosVariacion,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _Kpi(
+                  icono: Icons.receipt_long_outlined,
                   titulo: 'Guías',
                   valor: '${mes.guias}',
                   detalle: _variacion(mes.guiasVariacion),
+                  tendencia: mes.guiasVariacion,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _Kpi(
+                  icono: Icons.account_balance_wallet_outlined,
                   titulo: 'Por cobrar',
                   valor: '\$ ${dinero(mes.porCobrarUsd)}',
                   detalle:
@@ -148,37 +155,64 @@ class _Contenido extends ConsumerWidget {
 }
 
 class _Kpi extends StatelessWidget {
-  const _Kpi({required this.titulo, required this.valor, this.detalle});
+  const _Kpi({
+    required this.icono,
+    required this.titulo,
+    required this.valor,
+    this.detalle,
+    this.tendencia,
+  });
 
+  final IconData icono;
   final String titulo;
   final String valor;
   final String? detalle;
+  final double? tendencia;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final texto = Theme.of(context).textTheme;
+    final t = tendencia;
+    final colorDetalle = t == null || t == 0
+        ? scheme.onSurfaceVariant
+        : t > 0
+        ? const Color(0xFF1F7A3A)
+        : scheme.error;
 
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(icono, size: 17, color: scheme.primary),
+            ),
+            const SizedBox(height: 10),
             Text(
               titulo,
               style: texto.labelMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
                 valor,
-                style: texto.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: texto.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
               ),
             ),
             if (detalle != null)
@@ -187,7 +221,8 @@ class _Kpi extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: texto.labelSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                  color: colorDetalle,
+                  fontWeight: t == null ? null : FontWeight.w600,
                 ),
               ),
           ],
@@ -208,31 +243,38 @@ class _Etapa extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final texto = Theme.of(context).textTheme;
 
-    return Material(
-      color: scheme.primaryContainer.withValues(alpha: 0.5),
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${etapa.total}',
-                style: texto.headlineSmall?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w700,
+    final radio = BorderRadius.circular(16);
+    return Presionable(
+      child: Material(
+        color: scheme.primaryContainer.withValues(alpha: 0.6),
+        borderRadius: radio,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radio,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${etapa.total}',
+                  style: texto.headlineSmall?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
                 ),
-              ),
-              Text(
-                etapa.nombre,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: texto.labelMedium,
-              ),
-            ],
+                Text(
+                  etapa.nombre,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: texto.labelMedium?.copyWith(
+                    color: scheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

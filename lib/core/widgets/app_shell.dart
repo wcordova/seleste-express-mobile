@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_controller.dart';
+import 'marca.dart';
 
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.child});
@@ -27,11 +28,17 @@ class AppShell extends ConsumerWidget {
     final ruta = GoRouterState.of(context).uri.path;
     final sesion = ref.watch(sesionProvider).valueOrNull;
     final rol = sesion?.usuario.rol == 1 ? 'Admin' : 'Envíos';
-    final scheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Seleste Express'),
+        flexibleSpace: const FondoBarra(),
+        titleSpacing: 16,
+        title: const Row(
+          children: [
+            LogoSeleste(size: 32, conBorde: true),
+            SizedBox(width: 10),
+            Text('Seleste Express'),
+          ],
+        ),
         actions: [
           if (sesion != null)
             Center(
@@ -42,21 +49,25 @@ class AppShell extends ConsumerWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: scheme.onPrimary.withValues(alpha: 0.16),
+                  color: Colors.white.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.28),
+                  ),
                 ),
                 child: Text(
                   rol,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelMedium?.copyWith(color: scheme.onPrimary),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
           IconButton(
             tooltip: 'Cerrar sesión',
             onPressed: () => ref.read(sesionProvider.notifier).logout(),
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout_rounded),
           ),
         ],
       ),

@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/esqueleto.dart';
+import '../../../core/widgets/marca.dart';
 import '../../../core/widgets/registro_tile.dart';
 import '../data/clientes_api.dart';
 import '../domain/cliente.dart';
@@ -77,7 +79,7 @@ class _ElegirClienteScreenState extends ConsumerState<ElegirClienteScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(titulo)),
+      appBar: AppBar(flexibleSpace: const FondoBarra(), title: Text(titulo)),
       body: Column(
         children: [
           Padding(
@@ -105,6 +107,7 @@ class _ElegirClienteScreenState extends ConsumerState<ElegirClienteScreen> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ActionChip(
+                        avatar: const Icon(Icons.history_rounded, size: 16),
                         label: Text(cliente.nombreCompleto),
                         onPressed: () => _elegir(cliente),
                       ),
@@ -132,7 +135,7 @@ class _ElegirClienteScreenState extends ConsumerState<ElegirClienteScreen> {
 
   Widget _lista() {
     if (_cargando) {
-      return const Center(child: CircularProgressIndicator());
+      return const EsqueletoLista();
     }
     if (_error != null) {
       return ErrorView(error: _error!, onRetry: _buscar);
@@ -146,6 +149,7 @@ class _ElegirClienteScreenState extends ConsumerState<ElegirClienteScreen> {
       itemBuilder: (context, index) {
         final cliente = _items[index];
         return RegistroTile(
+          posicion: index,
           icono: Icons.person_outline,
           titulo: Text(cliente.nombreCompleto),
           detalle: Text(cliente.direccion),
