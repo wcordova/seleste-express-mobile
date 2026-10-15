@@ -6,6 +6,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/json.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/registro_tile.dart';
 import '../data/ordenes_api.dart';
 import '../domain/orden.dart';
 
@@ -64,40 +65,57 @@ class _Cuerpo extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final resumen = orden.resumen;
+    final texto = Theme.of(context).textTheme;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          resumen.estadoTexto,
-          style: Theme.of(context).textTheme.titleMedium,
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(resumen.estadoTexto, style: texto.titleMedium),
+                const SizedBox(height: 8),
+                Text(resumen.rutaTexto, style: texto.titleLarge),
+                const SizedBox(height: 8),
+                Text(
+                  resumen.cobraEnDestino
+                      ? 'Cobro en destino'
+                      : 'Cobro en origen',
+                ),
+                if (resumen.embarque != null)
+                  Text('Embarque ${resumen.embarque}'),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
-        Text(resumen.rutaTexto, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        Text(resumen.cobraEnDestino ? 'Cobro en destino' : 'Cobro en origen'),
-        if (resumen.embarque != null) Text('Embarque ${resumen.embarque}'),
         const SizedBox(height: 16),
-        Text('Ítems', style: Theme.of(context).textTheme.titleMedium),
+        Text('Ítems', style: texto.titleMedium),
+        const SizedBox(height: 8),
         if (orden.items.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text('Sin ítems.'),
           ),
         for (final item in orden.items)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(item.titulo),
-            subtitle: Text(
+          RegistroTile(
+            titulo: Text(item.titulo),
+            detalle: Text(
               '${item.descripcion}\n${dinero(item.peso)} lb · vol ${dinero(item.pesoVolumetrico)} lb',
             ),
             trailing: Text('\$${dinero(item.importe)}'),
           ),
-        const Divider(),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(
-            'Total \$${dinero(orden.total)}',
-            style: Theme.of(context).textTheme.titleLarge,
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'Total \$${dinero(orden.total)}',
+                style: texto.titleLarge,
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 16),

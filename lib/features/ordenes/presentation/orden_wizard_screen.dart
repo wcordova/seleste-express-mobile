@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/json.dart';
 import '../../../core/mensajes.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/registro_tile.dart';
 import '../../clientes/domain/cliente.dart';
 import '../../embarques/data/embarques_api.dart';
 import '../../embarques/domain/embarque.dart';
@@ -64,16 +65,53 @@ class _Asistente extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Column(
                         children: [
-                          Icon(
-                            i <= data.paso
-                                ? Icons.circle
-                                : Icons.circle_outlined,
-                            size: 14,
-                            color: i == data.paso
-                                ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).colorScheme.outline,
+                          Container(
+                            width: 28,
+                            height: 28,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: i == data.paso
+                                  ? Theme.of(context).colorScheme.primary
+                                  : i < data.paso
+                                  ? Theme.of(
+                                      context,
+                                    ).colorScheme.primaryContainer
+                                  : Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: i <= data.paso
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Theme.of(context).colorScheme.outline,
+                              ),
+                            ),
+                            child: Text(
+                              '${i + 1}',
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
+                                    color: i == data.paso
+                                        ? Theme.of(
+                                            context,
+                                          ).colorScheme.onPrimary
+                                        : Theme.of(context).colorScheme.primary,
+                                  ),
+                            ),
                           ),
-                          Text(pasos[i], textAlign: TextAlign.center),
+                          const SizedBox(height: 4),
+                          Text(
+                            pasos[i],
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: i == data.paso
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
+                                  fontWeight: i == data.paso
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                ),
+                          ),
                         ],
                       ),
                     ),
@@ -83,11 +121,8 @@ class _Asistente extends ConsumerWidget {
           ),
           if (data.error != null)
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                data.error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: MensajeError(texto: data.error!),
             ),
           Expanded(
             child: switch (data.paso) {
@@ -227,7 +262,12 @@ class _PasoClientesState extends ConsumerState<_PasoClientes> {
           value: widget.data.cobroDestino,
           onChanged: controlador.cobrarEnDestino,
         ),
-        const Text('Al continuar, la orden queda guardada como iniciada.'),
+        Text(
+          'Al continuar, la orden queda guardada como iniciada.',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
@@ -289,17 +329,19 @@ class _PasoItems extends ConsumerWidget {
           label: const Text('Agregar ítem'),
         ),
         if (data.items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 24),
+          Padding(
+            padding: const EdgeInsets.only(top: 24),
             child: Text(
               'Todavía no hay ítems. Puedes agregarlos ahora o dejar la orden iniciada.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         for (final item in data.items)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(item.titulo),
-            subtitle: Text(
+          RegistroTile(
+            titulo: Text(item.titulo),
+            detalle: Text(
               '${item.descripcion}\nVolumétrico ${dinero(item.pesoVolumetrico)} lb',
             ),
             trailing: Text('\$${dinero(item.importe)}'),
@@ -329,33 +371,49 @@ class _PasoResumen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ordenId = data.ordenId;
+    final texto = Theme.of(context).textTheme;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          data.origen?.nombreCompleto ?? 'Sin origen',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const Icon(Icons.arrow_downward, size: 18),
-        Text(
-          data.destino?.nombreCompleto ?? 'Sin destino',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        Text(data.cobroDestino ? 'Cobro en destino' : 'Cobro en origen'),
-        Text(
-          data.embarqueId == null
-              ? 'Sin embarque'
-              : 'Embarque ${data.embarqueId}',
-        ),
-        const SizedBox(height: 12),
-        Text(
-          '${data.items.length} ítems · total \$${dinero(_total)}',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'El total usa el mayor entre peso real y peso volumétrico, por la tarifa ya guardada en dólares.',
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  data.origen?.nombreCompleto ?? 'Sin origen',
+                  style: texto.titleMedium,
+                ),
+                const Icon(Icons.arrow_downward, size: 18),
+                Text(
+                  data.destino?.nombreCompleto ?? 'Sin destino',
+                  style: texto.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  data.cobroDestino ? 'Cobro en destino' : 'Cobro en origen',
+                ),
+                Text(
+                  data.embarqueId == null
+                      ? 'Sin embarque'
+                      : 'Embarque ${data.embarqueId}',
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${data.items.length} ítems · total \$${dinero(_total)}',
+                  style: texto.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'El total usa el mayor entre peso real y peso volumétrico, por la tarifa ya guardada en dólares.',
+                  style: texto.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 20),
         FilledButton(

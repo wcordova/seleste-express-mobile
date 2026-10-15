@@ -46,14 +46,27 @@ class ClienteFichaScreen extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 12),
-            _Fila('País', cliente.paisNombre ?? cliente.pais),
-            _Fila('Ciudad', cliente.ciudadNombre ?? 'Ciudad ${cliente.ciudad}'),
-            _Fila('Dirección', cliente.direccion),
-            _Fila('Teléfono', cliente.telefono ?? '—'),
-            _Fila('Correo', cliente.correo ?? '—'),
-            _Fila('NIT', cliente.nit ?? '—'),
-            _Fila('CUI', cliente.cui ?? '—'),
-            _Fila('Código postal', cliente.codigoPostal ?? '—'),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Fila('País', cliente.paisNombre ?? cliente.pais),
+                    _Fila(
+                      'Ciudad',
+                      cliente.ciudadNombre ?? 'Ciudad ${cliente.ciudad}',
+                    ),
+                    _Fila('Dirección', cliente.direccion),
+                    _Fila('Teléfono', cliente.telefono ?? '—'),
+                    _Fila('Correo', cliente.correo ?? '—'),
+                    _Fila('NIT', cliente.nit ?? '—'),
+                    _Fila('CUI', cliente.cui ?? '—'),
+                    _Fila('Código postal', cliente.codigoPostal ?? '—'),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -78,8 +91,18 @@ class _Fila extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(titulo, style: Theme.of(context).textTheme.labelMedium),
-          Text(valor),
+          Text(
+            titulo,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            valor,
+            textAlign: TextAlign.left,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
         ],
       ),
     );

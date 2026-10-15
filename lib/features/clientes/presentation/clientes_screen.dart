@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/registro_tile.dart';
 import '../data/clientes_api.dart';
 import '../domain/cliente.dart';
 
@@ -114,9 +115,11 @@ class _ClientesScreenState extends ConsumerState<ClientesScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Wrap(
+              alignment: WrapAlignment.start,
               spacing: 8,
+              runSpacing: 8,
               children: [
                 ChoiceChip(
                   label: const Text('Todos'),
@@ -173,13 +176,20 @@ class _ClientesScreenState extends ConsumerState<ClientesScreen> {
     return RefreshIndicator(
       onRefresh: () => _cargar(reset: true),
       child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
         itemCount: _items.length + 1,
         itemBuilder: (context, index) {
           if (index == _items.length) {
             if (!_hayMas) {
               return Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text('$_total clientes', textAlign: TextAlign.center),
+                child: Text(
+                  '$_total clientes',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               );
             }
             return TextButton(
@@ -193,9 +203,10 @@ class _ClientesScreenState extends ConsumerState<ClientesScreen> {
             );
           }
           final cliente = _items[index];
-          return ListTile(
-            title: Text(cliente.nombreCompleto),
-            subtitle: Text('${cliente.pais} · ${cliente.direccion}'),
+          return RegistroTile(
+            icono: Icons.person_outline,
+            titulo: Text(cliente.nombreCompleto),
+            detalle: Text('${cliente.pais} · ${cliente.direccion}'),
             onTap: () => context.push('/clientes/${cliente.cliente}'),
           );
         },

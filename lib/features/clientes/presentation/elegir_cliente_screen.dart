@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/registro_tile.dart';
 import '../data/clientes_api.dart';
 import '../domain/cliente.dart';
 import 'recientes_controller.dart';
@@ -95,7 +96,7 @@ class _ElegirClienteScreenState extends ConsumerState<ElegirClienteScreen> {
           ),
           if (delPais.isNotEmpty && _busqueda.text.isEmpty)
             SizedBox(
-              height: 42,
+              height: 48,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -140,12 +141,14 @@ class _ElegirClienteScreenState extends ConsumerState<ElegirClienteScreen> {
       return const EmptyView(texto: 'Busca un cliente o crea uno nuevo.');
     }
     return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
       itemCount: _items.length,
       itemBuilder: (context, index) {
         final cliente = _items[index];
-        return ListTile(
-          title: Text(cliente.nombreCompleto),
-          subtitle: Text(cliente.direccion),
+        return RegistroTile(
+          icono: Icons.person_outline,
+          titulo: Text(cliente.nombreCompleto),
+          detalle: Text(cliente.direccion),
           onTap: () => _elegir(cliente),
         );
       },

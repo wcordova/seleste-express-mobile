@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/json.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../catalogos/data/catalogos_api.dart';
 import '../../catalogos/domain/catalogo.dart';
 import '../../catalogos/presentation/catalogos_controller.dart';
@@ -85,7 +86,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       _monedaValor = item.moneda;
       final tipo = item.tipoProducto;
       final productoId = item.producto;
-      final productos = await ref.read(catalogosProvider.notifier).productosDe(tipo);
+      final productos = await ref
+          .read(catalogosProvider.notifier)
+          .productosDe(tipo);
       if (!mounted) {
         return;
       }
@@ -338,7 +341,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text('Peso volumétrico: ${dinero(_volumetrico)} lb'),
+                Text(
+                  'Peso volumétrico: ${dinero(_volumetrico)} lb',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _descripcion,
@@ -347,12 +355,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(
-                    _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
+                  MensajeError(texto: _error!),
                 ],
                 const SizedBox(height: 20),
                 FilledButton(
@@ -362,6 +365,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 if (widget.itemId != null) ...[
                   const SizedBox(height: 8),
                   TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                      minimumSize: const Size(48, 48),
+                    ),
                     onPressed: _cargando ? null : _eliminar,
                     child: const Text('Eliminar ítem'),
                   ),

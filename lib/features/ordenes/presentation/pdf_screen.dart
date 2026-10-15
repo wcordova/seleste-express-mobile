@@ -87,7 +87,16 @@ class _PdfScreenState extends ConsumerState<PdfScreen> {
 
   Widget _cuerpo() {
     if (_cargando) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 12),
+            Text('Cargando PDF', style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+      );
     }
     if (_error != null) {
       return ErrorView(error: _error!, onRetry: _descargar);

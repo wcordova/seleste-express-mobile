@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/providers.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../catalogos/domain/catalogo.dart';
 import '../../catalogos/presentation/catalogos_controller.dart';
 import '../data/clientes_api.dart';
@@ -153,7 +154,10 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
           ? const Center(child: CircularProgressIndicator())
           : catalogo.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(child: Text('$error')),
+              error: (error, _) => ErrorView(
+                error: error,
+                onRetry: () => ref.invalidate(catalogosProvider),
+              ),
               data: (datos) => _formulario(datos, paisBloqueado),
             ),
     );
@@ -242,10 +246,7 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text(
-            _error!,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
+          MensajeError(texto: _error!),
         ],
         const SizedBox(height: 20),
         FilledButton(

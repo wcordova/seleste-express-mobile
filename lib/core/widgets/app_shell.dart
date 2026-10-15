@@ -27,6 +27,7 @@ class AppShell extends ConsumerWidget {
     final ruta = GoRouterState.of(context).uri.path;
     final sesion = ref.watch(sesionProvider).valueOrNull;
     final rol = sesion?.usuario.rol == 1 ? 'Admin' : 'Envíos';
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -34,9 +35,22 @@ class AppShell extends ConsumerWidget {
         actions: [
           if (sesion != null)
             Center(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Text(rol),
+              child: Container(
+                margin: const EdgeInsets.only(right: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.onPrimary.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  rol,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelMedium?.copyWith(color: scheme.onPrimary),
+                ),
               ),
             ),
           IconButton(

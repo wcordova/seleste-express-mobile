@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/registro_tile.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/embarques_api.dart';
 import '../domain/embarque.dart';
@@ -63,34 +64,17 @@ class _EmbarquesScreenState extends ConsumerState<EmbarquesScreen> {
   }
 
   Future<void> _dialogo({Embarque? actual}) async {
-    final campo = TextEditingController(text: actual?.descripcion ?? '');
-    final guardar = await showDialog<bool>(
+    final descripcion = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(actual == null ? 'Nuevo embarque' : 'Editar embarque'),
-        content: TextField(
-          controller: campo,
-          autofocus: true,
-          maxLines: 3,
-          decoration: const InputDecoration(labelText: 'Descripción'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Guardar'),
-          ),
-        ],
+      builder: (context) => _DescripcionDialog(
+        titulo: actual == null ? 'Nuevo embarque' : 'Editar embarque',
+        inicial: actual?.descripcion ?? '',
       ),
     );
-    final texto = campo.text.trim();
-    campo.dispose();
-    if (guardar != true || !mounted) {
+    if (descripcion == null || !mounted) {
       return;
     }
+    final texto = descripcion.trim();
     try {
       final api = ref.read(embarquesApiProvider);
       if (actual == null) {
@@ -153,7 +137,7 @@ class _EmbarquesScreenState extends ConsumerState<EmbarquesScreen> {
         children: [
           if (admin)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Wrap(
                 spacing: 8,
                 children: [
@@ -206,6 +190,7 @@ class _EmbarquesScreenState extends ConsumerState<EmbarquesScreen> {
     return RefreshIndicator(
       onRefresh: () => _cargar(reset: true),
       child: ListView.builder(
+        padding: EdgeInsets.fromLTRB(16, 8, 16, admin ? 88 : 24),
         itemCount: _items.length + (_hayMas ? 1 : 0),
         itemBuilder: (context, index) {
           if (index == _items.length) {
@@ -218,13 +203,14 @@ class _EmbarquesScreenState extends ConsumerState<EmbarquesScreen> {
             );
           }
           final embarque = _items[index];
-          return ListTile(
-            title: Text(
+          return RegistroTile(
+            icono: Icons.local_shipping_outlined,
+            titulo: Text(
               embarque.descripcion.isEmpty
                   ? 'Embarque ${embarque.embarque}'
                   : embarque.descripcion,
             ),
-            subtitle: Text(
+            detalle: Text(
               '${embarque.estadoTexto} · ${embarque.cantOrdenes} órdenes',
             ),
             trailing: admin
@@ -252,6 +238,49 @@ class _EmbarquesScreenState extends ConsumerState<EmbarquesScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _DescripcionDialog extends StatefulWidget {
+  const _DescripcionDialog({required this.titulo, required this.inicial});
+
+  final String titulo;
+  final String inicial;
+
+  @override
+  State<_DescripcionDialog> createState() => _DescripcionDialogState();
+}
+
+class _DescripcionDialogState extends State<_DescripcionDialog> {
+  late final _campo = TextEditingController(text: widget.inicial);
+
+  @override
+  void dispose() {
+    _campo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.titulo),
+      content: TextField(
+        controller: _campo,
+        autofocus: true,
+        maxLines: 3,
+        decoration: const InputDecoration(labelText: 'Descripción'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _campo.text),
+          child: const Text('Guardar'),
+        ),
+      ],
     );
   }
 }

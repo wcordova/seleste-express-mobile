@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/registro_tile.dart';
 import '../data/ordenes_api.dart';
 import '../domain/orden.dart';
 
@@ -115,7 +116,7 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Row(
               children: [
                 _chip('Iniciadas', 0, filtro),
@@ -139,6 +140,25 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
         label: const Text('Orden'),
       ),
     );
+  }
+
+  Color? _fondoEstado(int estado) {
+    return switch (estado) {
+      0 => const Color(0xFFFFF4D6),
+      1 => const Color(0xFFE5F6EA),
+      9 => const Color(0xFFFDECEC),
+      _ => null,
+    };
+  }
+
+  Color _tintaEstado(int estado) {
+    final scheme = Theme.of(context).colorScheme;
+    return switch (estado) {
+      0 => const Color(0xFF8A6200),
+      1 => const Color(0xFF1F7A3A),
+      9 => const Color(0xFFB42318),
+      _ => scheme.onSurfaceVariant,
+    };
   }
 
   Widget _chip(String texto, int? valor, int? seleccionado) {
@@ -165,9 +185,9 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
     }
     return RefreshIndicator(
       onRefresh: () => _cargar(reset: true),
-      child: ListView.separated(
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
         itemCount: _items.length + (_hayMas ? 1 : 0),
-        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           if (index == _items.length) {
             return TextButton(
@@ -179,12 +199,21 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
             );
           }
           final orden = _items[index];
-          return ListTile(
-            title: Text(
+          final tinta = _tintaEstado(orden.estado);
+          return RegistroTile(
+            color: _fondoEstado(orden.estado),
+            icono: Icons.inventory_2_outlined,
+            titulo: Text(
               'Orden ${orden.orden}${orden.anio == null ? '' : ' · ${orden.anio}'}',
             ),
-            subtitle: Text(orden.rutaTexto),
-            trailing: Text(orden.estadoTexto),
+            detalle: Text(orden.rutaTexto),
+            trailing: Text(
+              orden.estadoTexto,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: tinta,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             onTap: () => context.push('/ordenes/${orden.orden}'),
           );
         },
