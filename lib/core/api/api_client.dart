@@ -47,10 +47,11 @@ class ApiClient {
     return _enviar(() => _dio.delete<dynamic>(path));
   }
 
-  Future<List<int>> getBytes(String path) async {
+  Future<List<int>> getBytes(String path, {Map<String, dynamic>? query}) async {
     try {
       final response = await _dio.get<List<int>>(
         path,
+        queryParameters: query,
         options: Options(
           responseType: ResponseType.bytes,
           headers: {'Accept': 'application/pdf'},

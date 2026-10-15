@@ -55,6 +55,13 @@ void main() {
     expect(OrdenResumen.fromJson(json(estado: 3)).cancelable, isFalse);
   });
 
+  test('el formato del PDF sale del parámetro de la ruta', () {
+    expect(FormatoPdf.desde('etiqueta'), FormatoPdf.etiqueta);
+    expect(FormatoPdf.desde('guia'), FormatoPdf.guia);
+    expect(FormatoPdf.desde(null), FormatoPdf.guia);
+    expect(FormatoPdf.desde('otro'), FormatoPdf.guia);
+  });
+
   test('va sola si está completada y sin consolidado', () {
     expect(OrdenResumen.fromJson(json(tracking: 3)).vaSola, isTrue);
     expect(OrdenResumen.fromJson(json(consolidado: 8)).vaSola, isFalse);

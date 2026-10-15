@@ -2,6 +2,18 @@ import '../../../core/json.dart';
 import '../../clientes/domain/cliente.dart';
 import 'peso.dart';
 
+/// Formatos del PDF de la orden (`GET /api/v1/ordenes/{id}/pdf?formato=`).
+enum FormatoPdf {
+  /// Tamaño carta con detalle y precios, para compartir.
+  guia,
+
+  /// Térmica de 50 × 200 mm sin precios, para la impresora portátil.
+  etiqueta;
+
+  static FormatoPdf desde(String? valor) =>
+      valor == etiqueta.name ? etiqueta : guia;
+}
+
 class OrdenResumen {
   const OrdenResumen({
     required this.orden,

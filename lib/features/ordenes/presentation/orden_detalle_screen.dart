@@ -161,10 +161,28 @@ class _Cuerpo extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () => context.push('/ordenes/${resumen.orden}/pdf'),
-          icon: const Icon(Icons.picture_as_pdf),
-          label: const Text('Ver PDF'),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.push(
+                  '/ordenes/${resumen.orden}/pdf?formato=${FormatoPdf.guia.name}',
+                ),
+                icon: const Icon(Icons.description_outlined),
+                label: const Text('Guía'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.push(
+                  '/ordenes/${resumen.orden}/pdf?formato=${FormatoPdf.etiqueta.name}',
+                ),
+                icon: const Icon(Icons.label_outline),
+                label: const Text('Etiqueta'),
+              ),
+            ),
+          ],
         ),
       ],
     );

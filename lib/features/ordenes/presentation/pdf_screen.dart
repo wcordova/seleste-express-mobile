@@ -4,25 +4,38 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/widgets/error_view.dart';
 import '../data/ordenes_api.dart';
+import '../domain/orden.dart';
+
+/// Tamaño de la etiqueta que genera el servidor: 141 × 566.92 pt (≈ 50 × 200 mm).
+const formatoEtiqueta = PdfPageFormat(141, 566.92);
 
 class PdfScreen extends ConsumerStatefulWidget {
-  const PdfScreen({super.key, required this.id});
+  const PdfScreen({super.key, required this.id, required this.formato});
 
   final int id;
+  final FormatoPdf formato;
 
   @override
   ConsumerState<PdfScreen> createState() => _PdfScreenState();
 }
 
 class _PdfScreenState extends ConsumerState<PdfScreen> {
-  List<int>? _bytes;
+  Uint8List? _bytes;
   Object? _error;
   var _cargando = true;
+
+  bool get _etiqueta => widget.formato == FormatoPdf.etiqueta;
+
+  String get _nombre => '${_etiqueta ? 'etiqueta' : 'guia'}-${widget.id}.pdf';
+
+  PdfPageFormat get _papel =>
+      _etiqueta ? formatoEtiqueta : PdfPageFormat.letter;
 
   @override
   void initState() {
@@ -36,9 +49,11 @@ class _PdfScreenState extends ConsumerState<PdfScreen> {
       _error = null;
     });
     try {
-      final bytes = await ref.read(ordenesApiProvider).pdf(widget.id);
+      final bytes = await ref
+          .read(ordenesApiProvider)
+          .pdf(widget.id, formato: widget.formato);
       if (mounted) {
-        setState(() => _bytes = bytes);
+        setState(() => _bytes = Uint8List.fromList(bytes));
       }
     } catch (error) {
       if (mounted) {
@@ -57,26 +72,43 @@ class _PdfScreenState extends ConsumerState<PdfScreen> {
       return;
     }
     final dir = await getTemporaryDirectory();
-    final archivo = File('${dir.path}/orden-${widget.id}.pdf');
+    final archivo = File('${dir.path}/$_nombre');
     await archivo.writeAsBytes(bytes, flush: true);
     await Share.shareXFiles([
-      XFile(
-        archivo.path,
-        mimeType: 'application/pdf',
-        name: 'orden-${widget.id}.pdf',
-      ),
-    ], subject: 'Orden ${widget.id}');
+      XFile(archivo.path, mimeType: 'application/pdf', name: _nombre),
+    ], subject: '${_etiqueta ? 'Etiqueta' : 'Guía'} #${widget.id}');
+  }
+
+  Future<void> _imprimir() async {
+    final bytes = _bytes;
+    if (bytes == null) {
+      return;
+    }
+    await Printing.layoutPdf(
+      name: _nombre,
+      format: _papel,
+      usePrinterSettings: !_etiqueta,
+      onLayout: (_) async => bytes,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final listo = _bytes != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text('PDF ${widget.id}'),
+        title: Text(
+          _etiqueta ? 'Etiqueta #${widget.id}' : 'Guía #${widget.id}',
+        ),
         actions: [
           IconButton(
+            tooltip: 'Imprimir',
+            onPressed: listo ? _imprimir : null,
+            icon: const Icon(Icons.print),
+          ),
+          IconButton(
             tooltip: 'Compartir',
-            onPressed: _bytes == null ? null : _compartir,
+            onPressed: listo ? _compartir : null,
             icon: const Icon(Icons.share),
           ),
         ],
@@ -101,13 +133,15 @@ class _PdfScreenState extends ConsumerState<PdfScreen> {
     if (_error != null) {
       return ErrorView(error: _error!, onRetry: _descargar);
     }
-    final bytes = _bytes ?? const <int>[];
+    final bytes = _bytes ?? Uint8List(0);
     return PdfPreview(
+      initialPageFormat: _papel,
       canChangeOrientation: false,
       canChangePageFormat: false,
+      canDebug: false,
       allowPrinting: false,
       allowSharing: false,
-      build: (format) async => Uint8List.fromList(bytes),
+      build: (_) async => bytes,
     );
   }
 }

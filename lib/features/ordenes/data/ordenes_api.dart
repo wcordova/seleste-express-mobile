@@ -103,5 +103,7 @@ class OrdenesApi {
         );
   }
 
-  Future<List<int>> pdf(int id) => _api.getBytes('/api/v1/ordenes/$id/pdf');
+  /// Guía tamaño carta con precios, o etiqueta térmica sin precios.
+  Future<List<int>> pdf(int id, {FormatoPdf formato = FormatoPdf.guia}) => _api
+      .getBytes('/api/v1/ordenes/$id/pdf', query: {'formato': formato.name});
 }

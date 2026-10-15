@@ -11,6 +11,7 @@ import '../../features/clientes/presentation/clientes_screen.dart';
 import '../../features/clientes/presentation/elegir_cliente_screen.dart';
 import '../../features/embarques/presentation/embarques_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/ordenes/domain/orden.dart';
 import '../../features/ordenes/presentation/item_form_screen.dart';
 import '../../features/ordenes/presentation/orden_detalle_screen.dart';
 import '../../features/ordenes/presentation/orden_wizard_screen.dart';
@@ -77,7 +78,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/ordenes/:id/pdf',
-        builder: (context, state) => PdfScreen(id: _id(state)),
+        builder: (context, state) => PdfScreen(
+          id: _id(state),
+          formato: FormatoPdf.desde(state.uri.queryParameters['formato']),
+        ),
       ),
       GoRoute(
         path: '/ordenes/:id/items/nuevo',
