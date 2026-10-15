@@ -53,3 +53,14 @@ double? leerDecimal(String raw) {
 }
 
 String dinero(double value) => value.toStringAsFixed(2);
+
+/// Fecha de la API (`yyyy-MM-dd` con u sin hora) como `dd/MM/yyyy`.
+String fechaCorta(String? raw) {
+  final texto = raw?.trim() ?? '';
+  final fecha = DateTime.tryParse(texto);
+  if (fecha == null) {
+    return texto;
+  }
+  String dos(int n) => n.toString().padLeft(2, '0');
+  return '${dos(fecha.day)}/${dos(fecha.month)}/${fecha.year}';
+}

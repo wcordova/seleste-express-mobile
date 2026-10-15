@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/json.dart';
 import '../auth/presentation/auth_controller.dart';
 import '../catalogos/presentation/catalogos_controller.dart';
+import '../dashboard/data/dashboard_api.dart';
+import '../dashboard/presentation/resumen_dashboard.dart';
 import '../ordenes/presentation/ordenes_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -16,47 +19,53 @@ class HomeScreen extends ConsumerWidget {
     final cambio = sesion?.tipoCambio;
     final textoCambio = cambio == null
         ? 'Sin tipo de cambio'
-        : 'Tipo de cambio ${cambio.cambio}${cambio.fecha == null ? '' : ' · ${cambio.fecha}'}';
+        : 'Tipo de cambio ${cambio.cambio}${cambio.fecha == null ? '' : ' · ${fechaCorta(cambio.fecha)}'}';
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-      children: [
-        _Encabezado(
-          saludo: 'Hola, ${sesion?.usuario.nombre ?? ''}',
-          cambio: textoCambio,
-        ),
-        const SizedBox(height: 20),
-        _Acceso(
-          destacado: true,
-          icono: Icons.add_box_outlined,
-          titulo: 'Nueva orden',
-          detalle: 'Origen, destino, ítems y total',
-          onTap: () => context.push('/ordenes/nueva'),
-        ),
-        _Acceso(
-          icono: Icons.inventory_2_outlined,
-          titulo: 'Órdenes iniciadas',
-          detalle: 'Sigue las guías que aún no se completan',
-          onTap: () {
-            ref.read(filtroOrdenesProvider.notifier).state = 0;
-            context.go('/ordenes');
-          },
-        ),
-        _Acceso(
-          icono: Icons.people_outline,
-          titulo: 'Clientes',
-          detalle: 'Buscar, crear y editar',
-          onTap: () => context.go('/clientes'),
-        ),
-        _Acceso(
-          icono: Icons.local_shipping_outlined,
-          titulo: 'Embarques',
-          detalle: sesion?.esAdmin == true
-              ? 'Crear, editar y cerrar'
-              : 'Embarques abiertos',
-          onTap: () => context.go('/embarques'),
-        ),
-      ],
+    return RefreshIndicator(
+      onRefresh: () => ref.refresh(dashboardProvider.future),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+        children: [
+          _Encabezado(
+            saludo: 'Hola, ${sesion?.usuario.nombre ?? ''}',
+            cambio: textoCambio,
+          ),
+          const SizedBox(height: 20),
+          const ResumenDashboard(),
+          const SizedBox(height: 20),
+          _Acceso(
+            destacado: true,
+            icono: Icons.add_box_outlined,
+            titulo: 'Nueva orden',
+            detalle: 'Origen, destino, ítems y total',
+            onTap: () => context.push('/ordenes/nueva'),
+          ),
+          _Acceso(
+            icono: Icons.inventory_2_outlined,
+            titulo: 'Órdenes iniciadas',
+            detalle: 'Sigue las guías que aún no se completan',
+            onTap: () {
+              ref.read(filtroOrdenesProvider.notifier).state = 0;
+              context.go('/ordenes');
+            },
+          ),
+          _Acceso(
+            icono: Icons.people_outline,
+            titulo: 'Clientes',
+            detalle: 'Buscar, crear y editar',
+            onTap: () => context.go('/clientes'),
+          ),
+          _Acceso(
+            icono: Icons.local_shipping_outlined,
+            titulo: 'Embarques',
+            detalle: sesion?.esAdmin == true
+                ? 'Crear, editar y cerrar'
+                : 'Embarques abiertos',
+            onTap: () => context.go('/embarques'),
+          ),
+        ],
+      ),
     );
   }
 }
