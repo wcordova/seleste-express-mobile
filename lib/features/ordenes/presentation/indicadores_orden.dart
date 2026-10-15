@@ -33,6 +33,12 @@ class IndicadoresOrden extends StatelessWidget {
               texto: 'Consolidado $consolidado',
               tinta: const Color(0xFF0E3A5D),
             ),
+          if (orden.vaSola)
+            const _Pildora(
+              icono: Icons.inventory_2_outlined,
+              texto: 'Va sola',
+              tinta: Color(0xFF5C6B7A),
+            ),
         ],
       ),
     );

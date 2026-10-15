@@ -15,14 +15,28 @@ class OrdenesApi {
 
   final ApiClient _api;
 
+  /// [tracking] 0 es sin enviar. [consolidado] true solo consolidadas,
+  /// false solo las que van solas.
   Future<PageResult<OrdenResumen>> listar({
     int? estado,
+    int? tracking,
+    bool? consolidado,
     String q = '',
     int page = 1,
   }) {
     return _api.getPage(
       '/api/v1/ordenes',
-      query: {'q': q, 'page': page, 'estado': ?estado},
+      query: {
+        'q': q,
+        'page': page,
+        'estado': ?estado,
+        'tracking': ?tracking,
+        'consolidado': ?switch (consolidado) {
+          true => 'si',
+          false => 'no',
+          null => null,
+        },
+      },
       parse: OrdenResumen.fromJson,
     );
   }

@@ -46,4 +46,18 @@ void main() {
     expect(orden.trackingTexto, 'Sin enviar');
     expect(orden.consolidado, isNull);
   });
+
+  test('solo se cancela sin tracking ni consolidado', () {
+    expect(OrdenResumen.fromJson(json(estado: 0)).cancelable, isTrue);
+    expect(OrdenResumen.fromJson(json()).cancelable, isTrue);
+    expect(OrdenResumen.fromJson(json(tracking: 1)).cancelable, isFalse);
+    expect(OrdenResumen.fromJson(json(consolidado: 8)).cancelable, isFalse);
+    expect(OrdenResumen.fromJson(json(estado: 3)).cancelable, isFalse);
+  });
+
+  test('va sola si está completada y sin consolidado', () {
+    expect(OrdenResumen.fromJson(json(tracking: 3)).vaSola, isTrue);
+    expect(OrdenResumen.fromJson(json(consolidado: 8)).vaSola, isFalse);
+    expect(OrdenResumen.fromJson(json(estado: 0)).vaSola, isFalse);
+  });
 }

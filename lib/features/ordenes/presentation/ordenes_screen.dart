@@ -13,6 +13,12 @@ import 'indicadores_orden.dart';
 
 final filtroOrdenesProvider = StateProvider<int?>((ref) => 0);
 
+/// Solo aplica a completadas. true consolidadas, false las que van solas.
+final filtroConsolidadoProvider = StateProvider<bool?>((ref) => null);
+
+/// Solo aplica a completadas. 0 sin enviar, 1 enviada, 2 recibida, 3 finalizada.
+final filtroTrackingProvider = StateProvider<int?>((ref) => null);
+
 class OrdenesScreen extends ConsumerStatefulWidget {
   const OrdenesScreen({super.key});
 
@@ -44,6 +50,7 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
 
   Future<void> _cargar({required bool reset}) async {
     final estado = ref.read(filtroOrdenesProvider);
+    final completadas = estado == 1;
     setState(() {
       _cargando = true;
       _error = null;
@@ -53,6 +60,10 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
           .read(ordenesApiProvider)
           .listar(
             estado: estado,
+            tracking: completadas ? ref.read(filtroTrackingProvider) : null,
+            consolidado: completadas
+                ? ref.read(filtroConsolidadoProvider)
+                : null,
             q: _busqueda.text.trim(),
             page: reset ? 1 : _page,
           );
@@ -85,6 +96,18 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
   Widget build(BuildContext context) {
     final filtro = ref.watch(filtroOrdenesProvider);
     ref.listen<int?>(filtroOrdenesProvider, (anterior, siguiente) {
+      if (anterior != siguiente) {
+        _cargar(reset: true);
+      }
+    });
+    final consolidado = ref.watch(filtroConsolidadoProvider);
+    final tracking = ref.watch(filtroTrackingProvider);
+    ref.listen<bool?>(filtroConsolidadoProvider, (anterior, siguiente) {
+      if (anterior != siguiente) {
+        _cargar(reset: true);
+      }
+    });
+    ref.listen<int?>(filtroTrackingProvider, (anterior, siguiente) {
       if (anterior != siguiente) {
         _cargar(reset: true);
       }
@@ -127,6 +150,30 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
               ],
             ),
           ),
+          if (filtro == 1) ...[
+            _filaFiltros<bool?>(
+              opciones: const {
+                null: 'Todas',
+                true: 'Consolidadas',
+                false: 'Van solas',
+              },
+              seleccionado: consolidado,
+              alElegir: (valor) =>
+                  ref.read(filtroConsolidadoProvider.notifier).state = valor,
+            ),
+            _filaFiltros<int?>(
+              opciones: const {
+                null: 'Todo envío',
+                0: 'Sin enviar',
+                1: 'Enviadas',
+                2: 'Recibidas',
+                3: 'Finalizadas',
+              },
+              seleccionado: tracking,
+              alElegir: (valor) =>
+                  ref.read(filtroTrackingProvider.notifier).state = valor,
+            ),
+          ],
           Expanded(child: _lista()),
         ],
       ),
@@ -170,6 +217,31 @@ class _OrdenesScreenState extends ConsumerState<OrdenesScreen> {
         selected: seleccionado == valor,
         onSelected: (_) =>
             ref.read(filtroOrdenesProvider.notifier).state = valor,
+      ),
+    );
+  }
+
+  Widget _filaFiltros<T>({
+    required Map<T, String> opciones,
+    required T seleccionado,
+    required ValueChanged<T> alElegir,
+  }) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Row(
+        children: [
+          for (final opcion in opciones.entries)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FilterChip(
+                label: Text(opcion.value),
+                selected: seleccionado == opcion.key,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => alElegir(opcion.key),
+              ),
+            ),
+        ],
       ),
     );
   }

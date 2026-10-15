@@ -144,7 +144,7 @@ class _Cuerpo extends ConsumerWidget {
             child: const Text('Completar'),
           ),
         ],
-        if (resumen.iniciada || resumen.completada) ...[
+        if (resumen.cancelable) ...[
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () => _confirmar(

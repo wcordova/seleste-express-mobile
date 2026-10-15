@@ -46,6 +46,13 @@ class OrdenResumen {
   bool get cancelada => estado == 3;
   bool get cobraEnDestino => cobroOrigenDestino == 1;
 
+  /// El servidor rechaza cancelar una orden enviada o consolidada.
+  bool get cancelable =>
+      (iniciada || completada) && tracking == null && consolidado == null;
+
+  /// Completada que viaja por su cuenta, sin consolidado.
+  bool get vaSola => completada && consolidado == null;
+
   String get estadoTexto {
     return switch (estado) {
       0 => 'Iniciada',
