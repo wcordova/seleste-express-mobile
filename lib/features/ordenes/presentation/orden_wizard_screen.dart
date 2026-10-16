@@ -425,6 +425,7 @@ class _PasoItems extends ConsumerWidget {
     final controlador = ref.read(wizardProvider(clave).notifier);
     final ordenId = data.ordenId;
     final ciudad = data.destino?.ciudad ?? 0;
+    final pais = data.paisDestino;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -433,7 +434,7 @@ class _PasoItems extends ConsumerWidget {
               ? null
               : () async {
                   await context.push<ItemOrden>(
-                    '/ordenes/$ordenId/items/nuevo?ciudad=$ciudad',
+                    '/ordenes/$ordenId/items/nuevo?ciudad=$ciudad&pais=$pais',
                   );
                   await controlador.recargarItems();
                 },
@@ -464,7 +465,7 @@ class _PasoItems extends ConsumerWidget {
                 ? null
                 : () async {
                     await context.push<ItemOrden>(
-                      '/ordenes/$ordenId/items/${item.detalle}?ciudad=$ciudad',
+                      '/ordenes/$ordenId/items/${item.detalle}?ciudad=$ciudad&pais=$pais',
                     );
                     await controlador.recargarItems();
                   },

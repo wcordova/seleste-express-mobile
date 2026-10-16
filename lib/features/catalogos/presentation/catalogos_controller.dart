@@ -18,11 +18,13 @@ class CatalogosController extends AsyncNotifier<Catalogo> {
     final api = ref.read(catalogosApiProvider);
     final ciudadesGt = await api.ciudades('GT');
     final ciudadesUs = await api.ciudades('US');
-    final tipos = await api.tiposProducto();
+    final tiposGt = await api.tiposProducto('GT');
+    final tiposUs = await api.tiposProducto('US');
     return Catalogo(
       ciudadesGt: ciudadesGt,
       ciudadesUs: ciudadesUs,
-      tipos: tipos,
+      tiposGt: tiposGt,
+      tiposUs: tiposUs,
       productos: const {},
     );
   }

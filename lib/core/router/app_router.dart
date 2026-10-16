@@ -89,6 +89,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ordenId: _id(state),
           ciudadDestino:
               int.tryParse(state.uri.queryParameters['ciudad'] ?? '') ?? 0,
+          paisDestino: state.uri.queryParameters['pais'] == 'GT' ? 'GT' : 'US',
         ),
       ),
       GoRoute(
@@ -98,6 +99,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           itemId: int.parse(state.pathParameters['item']!),
           ciudadDestino:
               int.tryParse(state.uri.queryParameters['ciudad'] ?? '') ?? 0,
+          paisDestino: state.uri.queryParameters['pais'] == 'GT' ? 'GT' : 'US',
         ),
       ),
       GoRoute(

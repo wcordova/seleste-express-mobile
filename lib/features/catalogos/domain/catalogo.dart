@@ -21,15 +21,21 @@ class Ciudad {
 }
 
 class TipoProducto {
-  const TipoProducto({required this.tipoProducto, required this.nombre});
+  const TipoProducto({
+    required this.tipoProducto,
+    required this.nombre,
+    this.pais,
+  });
 
   final int tipoProducto;
   final String nombre;
+  final String? pais;
 
   factory TipoProducto.fromJson(Map<String, dynamic> json) {
     return TipoProducto(
       tipoProducto: asInt(json['tipo_producto']),
       nombre: asString(json['nombre']),
+      pais: asStringOrNull(json['pais']),
     );
   }
 }
@@ -78,20 +84,23 @@ class Catalogo {
   const Catalogo({
     required this.ciudadesGt,
     required this.ciudadesUs,
-    required this.tipos,
+    required this.tiposGt,
+    required this.tiposUs,
     required this.productos,
   });
 
   final List<Ciudad> ciudadesGt;
   final List<Ciudad> ciudadesUs;
-  final List<TipoProducto> tipos;
+  final List<TipoProducto> tiposGt;
+  final List<TipoProducto> tiposUs;
   final Map<int, List<Producto>> productos;
 
   factory Catalogo.vacio() {
     return const Catalogo(
       ciudadesGt: [],
       ciudadesUs: [],
-      tipos: [],
+      tiposGt: [],
+      tiposUs: [],
       productos: {},
     );
   }
@@ -99,11 +108,15 @@ class Catalogo {
   List<Ciudad> ciudadesDe(String pais) =>
       pais == 'US' ? ciudadesUs : ciudadesGt;
 
+  List<TipoProducto> tiposDe(String pais) =>
+      pais == 'US' ? tiposUs : tiposGt;
+
   Catalogo conProductos(int tipo, List<Producto> lista) {
     return Catalogo(
       ciudadesGt: ciudadesGt,
       ciudadesUs: ciudadesUs,
-      tipos: tipos,
+      tiposGt: tiposGt,
+      tiposUs: tiposUs,
       productos: {...productos, tipo: lista},
     );
   }

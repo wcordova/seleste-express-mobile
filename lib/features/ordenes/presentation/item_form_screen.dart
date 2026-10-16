@@ -19,11 +19,14 @@ class ItemFormScreen extends ConsumerStatefulWidget {
     super.key,
     required this.ordenId,
     required this.ciudadDestino,
+    required this.paisDestino,
     this.itemId,
   });
 
   final int ordenId;
   final int ciudadDestino;
+  /// País de destino de la orden (`GT` o `US`); filtra tipos con tarifa.
+  final String paisDestino;
   final int? itemId;
 
   @override
@@ -259,7 +262,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   @override
   Widget build(BuildContext context) {
     final tipos =
-        ref.watch(catalogosProvider).valueOrNull?.tipos ??
+        ref.watch(catalogosProvider).valueOrNull?.tiposDe(widget.paisDestino) ??
         const <TipoProducto>[];
     return Scaffold(
       appBar: AppBar(

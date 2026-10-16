@@ -22,9 +22,10 @@ class CatalogosApi {
     return pagina.data;
   }
 
-  Future<List<TipoProducto>> tiposProducto() async {
+  Future<List<TipoProducto>> tiposProducto(String pais) async {
     final pagina = await _api.getPage(
       '/api/v1/tipos-producto',
+      query: {'pais': pais},
       parse: TipoProducto.fromJson,
     );
     return pagina.data;
