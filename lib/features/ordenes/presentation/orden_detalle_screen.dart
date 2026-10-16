@@ -32,6 +32,15 @@ class OrdenDetalleScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: const FondoBarra(),
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/ordenes');
+            }
+          },
+        ),
         title: Text('Orden $id'),
       ),
       body: detalle.when(
