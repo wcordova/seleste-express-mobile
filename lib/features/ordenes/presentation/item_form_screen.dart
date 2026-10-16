@@ -168,7 +168,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     } on ApiException catch (error) {
       if (mounted && error.status == 404) {
         setState(
-          () => _avisoTarifa = 'No hay tarifa para esta ciudad. Escríbela.',
+          () => _avisoTarifa = widget.paisDestino == 'GT'
+              ? 'No hay tarifa nacional para Guatemala. Escríbela.'
+              : 'No hay tarifa para esta ciudad. Escríbela.',
         );
       }
     }
@@ -409,22 +411,31 @@ class _Moneda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
-          controller: controller,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: titulo),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: titulo),
+          ),
         ),
-        const SizedBox(height: 8),
-        SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 0, label: Text('USD')),
-            ButtonSegment(value: 1, label: Text('GTQ')),
-          ],
-          selected: {moneda == 1 ? 1 : 0},
-          onSelectionChanged: (valor) => onMoneda(valor.first),
+        const SizedBox(width: 10),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: SegmentedButton<int>(
+            style: const ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            segments: const [
+              ButtonSegment(value: 0, label: Text('USD')),
+              ButtonSegment(value: 1, label: Text('GTQ')),
+            ],
+            selected: {moneda == 1 ? 1 : 0},
+            onSelectionChanged: (valor) => onMoneda(valor.first),
+          ),
         ),
       ],
     );
