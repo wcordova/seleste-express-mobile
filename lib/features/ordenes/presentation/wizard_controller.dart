@@ -13,6 +13,7 @@ class WizardData {
   const WizardData({
     this.ordenId,
     this.paso = 0,
+    this.paisOrigen = 'GT',
     this.origen,
     this.destino,
     this.embarqueId,
@@ -24,6 +25,8 @@ class WizardData {
 
   final int? ordenId;
   final int paso;
+  /// País del remitente: `GT` o `US`. El destino es siempre el opuesto.
+  final String paisOrigen;
   final Cliente? origen;
   final Cliente? destino;
   final int? embarqueId;
@@ -32,9 +35,12 @@ class WizardData {
   final bool guardando;
   final String? error;
 
+  String get paisDestino => paisOpuesto(paisOrigen);
+
   WizardData copy({
     Object? ordenId = _sinCambio,
     int? paso,
+    String? paisOrigen,
     Object? origen = _sinCambio,
     Object? destino = _sinCambio,
     Object? embarqueId = _sinCambio,
@@ -46,6 +52,7 @@ class WizardData {
     return WizardData(
       ordenId: ordenId == _sinCambio ? this.ordenId : ordenId as int?,
       paso: paso ?? this.paso,
+      paisOrigen: paisOrigen ?? this.paisOrigen,
       origen: origen == _sinCambio ? this.origen : origen as Cliente?,
       destino: destino == _sinCambio ? this.destino : destino as Cliente?,
       embarqueId: embarqueId == _sinCambio
@@ -76,8 +83,12 @@ class WizardController extends AutoDisposeFamilyAsyncNotifier<WizardData, int> {
         mensajes: {},
       );
     }
+    final paisOrigen = detalle.origenCliente?.pais.isNotEmpty == true
+        ? detalle.origenCliente!.pais
+        : (detalle.resumen.origen.isNotEmpty ? detalle.resumen.origen : 'GT');
     return WizardData(
       ordenId: detalle.resumen.orden,
+      paisOrigen: paisOrigen == 'US' ? 'US' : 'GT',
       origen: detalle.origenCliente,
       destino: detalle.destinoCliente,
       embarqueId: detalle.resumen.embarque,
@@ -91,6 +102,18 @@ class WizardController extends AutoDisposeFamilyAsyncNotifier<WizardData, int> {
 
   void elegirDestino(Cliente cliente) =>
       _actualizar((data) => data.copy(destino: cliente, error: null));
+
+  /// Invierte la ruta GT↔US e intercambia los clientes ya elegidos.
+  void invertirRuta() {
+    _actualizar(
+      (data) => data.copy(
+        paisOrigen: data.paisDestino,
+        origen: data.destino,
+        destino: data.origen,
+        error: null,
+      ),
+    );
+  }
 
   void elegirEmbarque(int? id) =>
       _actualizar((data) => data.copy(embarqueId: id, error: null));
@@ -107,6 +130,16 @@ class WizardController extends AutoDisposeFamilyAsyncNotifier<WizardData, int> {
       _actualizar(
         (data) =>
             data.copy(error: 'Elige el cliente de origen y el de destino.'),
+      );
+      return false;
+    }
+    if (actual.origen!.pais != actual.paisOrigen ||
+        actual.destino!.pais != actual.paisDestino) {
+      _actualizar(
+        (data) => data.copy(
+          error:
+              'Origen y destino deben ser países distintos (GT ↔ US).',
+        ),
       );
       return false;
     }

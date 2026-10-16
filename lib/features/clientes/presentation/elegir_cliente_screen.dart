@@ -69,8 +69,8 @@ class _ElegirClienteScreenState extends ConsumerState<ElegirClienteScreen> {
   @override
   Widget build(BuildContext context) {
     final titulo = widget.pais == 'US'
-        ? 'Destino en Estados Unidos'
-        : 'Origen en Guatemala';
+        ? 'Cliente en Estados Unidos'
+        : 'Cliente en Guatemala';
     final recientes =
         ref.watch(recientesProvider).valueOrNull ?? const <Cliente>[];
     final delPais = recientes

@@ -297,25 +297,47 @@ class _PasoClientesState extends ConsumerState<_PasoClientes> {
   @override
   Widget build(BuildContext context) {
     final controlador = ref.read(wizardProvider(widget.clave).notifier);
+    final data = widget.data;
     final embarqueActual =
-        _embarques.any((item) => item.embarque == widget.data.embarqueId)
-        ? widget.data.embarqueId
+        _embarques.any((item) => item.embarque == data.embarqueId)
+        ? data.embarqueId
         : null;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Text(
+          'Ruta',
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SegmentedButton<String>(
+          segments: const [
+            ButtonSegment(value: 'GT', label: Text('GT → US')),
+            ButtonSegment(value: 'US', label: Text('US → GT')),
+          ],
+          selected: {data.paisOrigen},
+          onSelectionChanged: (valor) {
+            if (valor.first != data.paisOrigen) {
+              controlador.invertirRuta();
+            }
+          },
+        ),
+        const SizedBox(height: 16),
         _Lado(
           icono: Icons.trip_origin_rounded,
-          titulo: 'Origen · Guatemala',
-          cliente: widget.data.origen,
-          onPressed: () => _buscar('GT', controlador.elegirOrigen),
+          titulo: 'Origen · ${nombrePais(data.paisOrigen)}',
+          cliente: data.origen,
+          onPressed: () => _buscar(data.paisOrigen, controlador.elegirOrigen),
         ),
         const SizedBox(height: 2),
         _Lado(
           icono: Icons.place_outlined,
-          titulo: 'Destino · Estados Unidos',
-          cliente: widget.data.destino,
-          onPressed: () => _buscar('US', controlador.elegirDestino),
+          titulo: 'Destino · ${nombrePais(data.paisDestino)}',
+          cliente: data.destino,
+          onPressed: () =>
+              _buscar(data.paisDestino, controlador.elegirDestino),
         ),
         const SizedBox(height: 16),
         if (_cargando)
@@ -346,7 +368,7 @@ class _PasoClientesState extends ConsumerState<_PasoClientes> {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Cobrar en destino'),
-          value: widget.data.cobroDestino,
+          value: data.cobroDestino,
           onChanged: controlador.cobrarEnDestino,
         ),
         Text(

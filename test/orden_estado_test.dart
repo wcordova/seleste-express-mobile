@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seleste_express_mobile/features/clientes/domain/cliente.dart';
 import 'package:seleste_express_mobile/features/ordenes/domain/orden.dart';
 
 void main() {
@@ -60,6 +61,21 @@ void main() {
     expect(FormatoPdf.desde('guia'), FormatoPdf.guia);
     expect(FormatoPdf.desde(null), FormatoPdf.guia);
     expect(FormatoPdf.desde('otro'), FormatoPdf.guia);
+  });
+
+  test('parteOrden incluye el país del cliente', () {
+    const cliente = Cliente(
+      cliente: 7,
+      nombres: 'Ana',
+      apellidos: 'López',
+      direccion: 'Calle 1',
+      pais: 'US',
+      ciudad: 2,
+    );
+    expect(parteOrden(cliente)['pais'], 'US');
+    expect(paisOpuesto('GT'), 'US');
+    expect(paisOpuesto('US'), 'GT');
+    expect(nombrePais('US'), 'Estados Unidos');
   });
 
   test('va sola si está completada y sin consolidado', () {

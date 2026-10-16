@@ -234,9 +234,16 @@ Map<String, dynamic> parteOrden(Cliente cliente) {
     if (cliente.cliente > 0) 'id': cliente.cliente,
     'nombres': cliente.nombres,
     'apellidos': cliente.apellidos,
+    'pais': cliente.pais,
     'ciudad': cliente.ciudad,
     'direccion': cliente.direccion,
     'correo': cliente.correo,
     'telefono': cliente.telefono,
   };
 }
+
+/// País opuesto en la ruta GT ↔ US.
+String paisOpuesto(String pais) => pais == 'US' ? 'GT' : 'US';
+
+String nombrePais(String pais) =>
+    pais == 'US' ? 'Estados Unidos' : 'Guatemala';
