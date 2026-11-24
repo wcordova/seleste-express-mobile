@@ -16,6 +16,8 @@ class WizardData {
     this.paisOrigen = 'GT',
     this.origen,
     this.destino,
+    this.ciudadOrigen,
+    this.ciudadDestino,
     this.embarqueId,
     this.cobroDestino = false,
     this.items = const [],
@@ -29,6 +31,9 @@ class WizardData {
   final String paisOrigen;
   final Cliente? origen;
   final Cliente? destino;
+  /// Ciudad/departamento del envío (no del catálogo de clientes).
+  final int? ciudadOrigen;
+  final int? ciudadDestino;
   final int? embarqueId;
   final bool cobroDestino;
   final List<ItemOrden> items;
@@ -43,6 +48,8 @@ class WizardData {
     String? paisOrigen,
     Object? origen = _sinCambio,
     Object? destino = _sinCambio,
+    Object? ciudadOrigen = _sinCambio,
+    Object? ciudadDestino = _sinCambio,
     Object? embarqueId = _sinCambio,
     bool? cobroDestino,
     List<ItemOrden>? items,
@@ -55,6 +62,12 @@ class WizardData {
       paisOrigen: paisOrigen ?? this.paisOrigen,
       origen: origen == _sinCambio ? this.origen : origen as Cliente?,
       destino: destino == _sinCambio ? this.destino : destino as Cliente?,
+      ciudadOrigen: ciudadOrigen == _sinCambio
+          ? this.ciudadOrigen
+          : ciudadOrigen as int?,
+      ciudadDestino: ciudadDestino == _sinCambio
+          ? this.ciudadDestino
+          : ciudadDestino as int?,
       embarqueId: embarqueId == _sinCambio
           ? this.embarqueId
           : embarqueId as int?,
@@ -91,6 +104,12 @@ class WizardController extends AutoDisposeFamilyAsyncNotifier<WizardData, int> {
       paisOrigen: paisOrigen == 'US' ? 'US' : 'GT',
       origen: detalle.origenCliente,
       destino: detalle.destinoCliente,
+      ciudadOrigen: detalle.resumen.ciudadOrigen > 0
+          ? detalle.resumen.ciudadOrigen
+          : null,
+      ciudadDestino: detalle.resumen.ciudadDestino > 0
+          ? detalle.resumen.ciudadDestino
+          : null,
       embarqueId: detalle.resumen.embarque,
       cobroDestino: detalle.resumen.cobraEnDestino,
       items: detalle.items,
@@ -103,13 +122,21 @@ class WizardController extends AutoDisposeFamilyAsyncNotifier<WizardData, int> {
   void elegirDestino(Cliente cliente) =>
       _actualizar((data) => data.copy(destino: cliente, error: null));
 
-  /// Invierte la ruta GT↔US e intercambia los clientes ya elegidos.
+  void elegirCiudadOrigen(int? ciudad) =>
+      _actualizar((data) => data.copy(ciudadOrigen: ciudad, error: null));
+
+  void elegirCiudadDestino(int? ciudad) =>
+      _actualizar((data) => data.copy(ciudadDestino: ciudad, error: null));
+
+  /// Invierte la ruta GT↔US e intercambia los clientes y ciudades del envío.
   void invertirRuta() {
     _actualizar(
       (data) => data.copy(
         paisOrigen: data.paisDestino,
         origen: data.destino,
         destino: data.origen,
+        ciudadOrigen: data.ciudadDestino,
+        ciudadDestino: data.ciudadOrigen,
         error: null,
       ),
     );
@@ -143,9 +170,12 @@ class WizardController extends AutoDisposeFamilyAsyncNotifier<WizardData, int> {
       );
       return false;
     }
-    if (actual.origen!.ciudad <= 0 || actual.destino!.ciudad <= 0) {
+    if ((actual.ciudadOrigen ?? 0) <= 0 || (actual.ciudadDestino ?? 0) <= 0) {
       _actualizar(
-        (data) => data.copy(error: 'Cada cliente necesita una ciudad.'),
+        (data) => data.copy(
+          error:
+              'Elige el departamento/ciudad del envío en origen y destino.',
+        ),
       );
       return false;
     }
@@ -157,6 +187,8 @@ class WizardController extends AutoDisposeFamilyAsyncNotifier<WizardData, int> {
             id: actual.ordenId,
             origen: actual.origen!,
             destino: actual.destino!,
+            ciudadOrigen: actual.ciudadOrigen!,
+            ciudadDestino: actual.ciudadDestino!,
             embarque: actual.embarqueId,
             cobroDestino: actual.cobroDestino,
           );
@@ -167,6 +199,8 @@ class WizardController extends AutoDisposeFamilyAsyncNotifier<WizardData, int> {
         actual.copy(
           guardando: false,
           ordenId: detalle.resumen.orden,
+          ciudadOrigen: detalle.resumen.ciudadOrigen,
+          ciudadDestino: detalle.resumen.ciudadDestino,
           items: detalle.items,
           paso: 1,
           error: null,

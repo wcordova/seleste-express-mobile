@@ -56,11 +56,6 @@ class ClienteFichaScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _Fila(
-                        Icons.location_city_outlined,
-                        'Ciudad',
-                        cliente.ciudadNombre ?? 'Ciudad ${cliente.ciudad}',
-                      ),
-                      _Fila(
                         Icons.home_outlined,
                         'Dirección',
                         cliente.direccion,

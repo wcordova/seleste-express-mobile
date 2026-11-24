@@ -229,13 +229,13 @@ Cliente? _cliente(Object? value) {
   return Cliente.fromJson(Map<String, dynamic>.from(value));
 }
 
-Map<String, dynamic> parteOrden(Cliente cliente) {
+Map<String, dynamic> parteOrden(Cliente cliente, {required int ciudad}) {
   return {
     if (cliente.cliente > 0) 'id': cliente.cliente,
     'nombres': cliente.nombres,
     'apellidos': cliente.apellidos,
     'pais': cliente.pais,
-    'ciudad': cliente.ciudad,
+    'ciudad': ciudad,
     'direccion': cliente.direccion,
     'correo': cliente.correo,
     'telefono': cliente.telefono,

@@ -87,8 +87,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/ordenes/:id/items/nuevo',
         builder: (context, state) => ItemFormScreen(
           ordenId: _id(state),
-          ciudadDestino:
-              int.tryParse(state.uri.queryParameters['ciudad'] ?? '') ?? 0,
           paisDestino: state.uri.queryParameters['pais'] == 'GT' ? 'GT' : 'US',
         ),
       ),
@@ -97,8 +95,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ItemFormScreen(
           ordenId: _id(state),
           itemId: int.parse(state.pathParameters['item']!),
-          ciudadDestino:
-              int.tryParse(state.uri.queryParameters['ciudad'] ?? '') ?? 0,
           paisDestino: state.uri.queryParameters['pais'] == 'GT' ? 'GT' : 'US',
         ),
       ),

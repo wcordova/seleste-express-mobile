@@ -48,12 +48,14 @@ class OrdenesApi {
     int? id,
     required Cliente origen,
     required Cliente destino,
+    required int ciudadOrigen,
+    required int ciudadDestino,
     int? embarque,
     required bool cobroDestino,
   }) async {
     final body = {
-      'origen': parteOrden(origen),
-      'destino': parteOrden(destino),
+      'origen': parteOrden(origen, ciudad: ciudadOrigen),
+      'destino': parteOrden(destino, ciudad: ciudadDestino),
       'embarque': embarque ?? 0,
       'cobro_destino': cobroDestino,
     };

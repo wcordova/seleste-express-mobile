@@ -7,8 +7,6 @@ import '../../../core/providers.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/marca.dart';
-import '../../catalogos/domain/catalogo.dart';
-import '../../catalogos/presentation/catalogos_controller.dart';
 import '../data/clientes_api.dart';
 import '../domain/cliente.dart';
 import 'recientes_controller.dart';
@@ -33,7 +31,6 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
   final _cui = TextEditingController();
   final _postal = TextEditingController();
   var _pais = 'GT';
-  int? _ciudad;
   var _cargando = false;
   var _listo = false;
   String? _error;
@@ -67,7 +64,6 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
       _postal.text = cliente.codigoPostal ?? '';
       setState(() {
         _pais = cliente.pais == 'US' ? 'US' : 'GT';
-        _ciudad = cliente.ciudad;
         _listo = true;
       });
     } catch (error) {
@@ -96,10 +92,6 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
   }
 
   Future<void> _guardar() async {
-    if (_ciudad == null) {
-      setState(() => _error = 'Elige la ciudad.');
-      return;
-    }
     setState(() {
       _cargando = true;
       _error = null;
@@ -110,7 +102,6 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
       apellidos: _apellidos.text.trim(),
       direccion: _direccion.text.trim(),
       pais: _pais,
-      ciudad: _ciudad!,
       telefono: _vacio(_telefono.text),
       correo: _vacio(_correo.text),
       nit: _vacio(_nit.text),
@@ -143,7 +134,6 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final catalogo = ref.watch(catalogosProvider);
     final paisBloqueado =
         widget.paisInicial == 'GT' || widget.paisInicial == 'US';
     return Scaffold(
@@ -155,108 +145,88 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
       ),
       body: !_listo
           ? const EsqueletoDetalle()
-          : catalogo.when(
-              loading: () => const EsqueletoDetalle(),
-              error: (error, _) => ErrorView(
-                error: error,
-                onRetry: () => ref.invalidate(catalogosProvider),
-              ),
-              data: (datos) => _formulario(datos, paisBloqueado),
+          : _error != null &&
+                _nombres.text.isEmpty &&
+                widget.clienteId != null
+          ? ErrorView(error: _error!, onRetry: _cargar)
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                TextField(
+                  controller: _nombres,
+                  decoration: const InputDecoration(labelText: 'Nombres'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _apellidos,
+                  decoration: const InputDecoration(labelText: 'Apellidos'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _direccion,
+                  decoration: const InputDecoration(labelText: 'Dirección'),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _pais,
+                  decoration: const InputDecoration(
+                    labelText: 'País',
+                    helperText:
+                        'El cliente se asocia al país; la ciudad se elige en cada envío.',
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'GT', child: Text('Guatemala')),
+                    DropdownMenuItem(
+                      value: 'US',
+                      child: Text('Estados Unidos'),
+                    ),
+                  ],
+                  onChanged: paisBloqueado
+                      ? null
+                      : (valor) {
+                          if (valor != null) {
+                            setState(() => _pais = valor);
+                          }
+                        },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _telefono,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(labelText: 'Teléfono'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _correo,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Correo'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _nit,
+                  decoration: const InputDecoration(labelText: 'NIT'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _cui,
+                  decoration: const InputDecoration(labelText: 'CUI'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _postal,
+                  decoration: const InputDecoration(labelText: 'Código postal'),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  MensajeError(texto: _error!),
+                ],
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: _cargando ? null : _guardar,
+                  child: Text(_cargando ? 'Guardando…' : 'Guardar'),
+                ),
+              ],
             ),
-    );
-  }
-
-  Widget _formulario(Catalogo datos, bool paisBloqueado) {
-    final ciudades = datos.ciudadesDe(_pais);
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        TextField(
-          controller: _nombres,
-          decoration: const InputDecoration(labelText: 'Nombres'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _apellidos,
-          decoration: const InputDecoration(labelText: 'Apellidos'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _direccion,
-          decoration: const InputDecoration(labelText: 'Dirección'),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          initialValue: _pais,
-          decoration: const InputDecoration(labelText: 'País'),
-          items: const [
-            DropdownMenuItem(value: 'GT', child: Text('Guatemala')),
-            DropdownMenuItem(value: 'US', child: Text('Estados Unidos')),
-          ],
-          onChanged: paisBloqueado
-              ? null
-              : (valor) {
-                  if (valor == null) {
-                    return;
-                  }
-                  setState(() {
-                    _pais = valor;
-                    _ciudad = null;
-                  });
-                },
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<int>(
-          initialValue: ciudades.any((ciudad) => ciudad.ciudad == _ciudad)
-              ? _ciudad
-              : null,
-          decoration: const InputDecoration(labelText: 'Ciudad'),
-          items: [
-            for (final ciudad in ciudades)
-              DropdownMenuItem(
-                value: ciudad.ciudad,
-                child: Text(ciudad.nombre),
-              ),
-          ],
-          onChanged: (valor) => setState(() => _ciudad = valor),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _telefono,
-          keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(labelText: 'Teléfono'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _correo,
-          keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'Correo'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _nit,
-          decoration: const InputDecoration(labelText: 'NIT'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _cui,
-          decoration: const InputDecoration(labelText: 'CUI'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _postal,
-          decoration: const InputDecoration(labelText: 'Código postal'),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 12),
-          MensajeError(texto: _error!),
-        ],
-        const SizedBox(height: 20),
-        FilledButton(
-          onPressed: _cargando ? null : _guardar,
-          child: Text(_cargando ? 'Guardando…' : 'Guardar'),
-        ),
-      ],
     );
   }
 }

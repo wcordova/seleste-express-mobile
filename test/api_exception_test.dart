@@ -32,11 +32,11 @@ void main() {
       'apellidos': 'Cliente',
       'direccion': 'Zona 1',
       'pais': 'GT',
-      'ciudad': 1,
       'inactivo': 0,
     });
 
     expect(cliente.inactivo, isFalse);
     expect(cliente.nombreCompleto, 'Elena Cliente');
+    expect(cliente.toJson().containsKey('ciudad'), isFalse);
   });
 }

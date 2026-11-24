@@ -63,16 +63,18 @@ void main() {
     expect(FormatoPdf.desde('otro'), FormatoPdf.guia);
   });
 
-  test('parteOrden incluye el país del cliente', () {
+  test('parteOrden incluye el país del cliente y la ciudad del envío', () {
     const cliente = Cliente(
       cliente: 7,
       nombres: 'Ana',
       apellidos: 'López',
       direccion: 'Calle 1',
       pais: 'US',
-      ciudad: 2,
     );
-    expect(parteOrden(cliente)['pais'], 'US');
+    final parte = parteOrden(cliente, ciudad: 2);
+    expect(parte['pais'], 'US');
+    expect(parte['ciudad'], 2);
+    expect(parte.containsKey('id'), isTrue);
     expect(paisOpuesto('GT'), 'US');
     expect(paisOpuesto('US'), 'GT');
     expect(nombrePais('US'), 'Estados Unidos');

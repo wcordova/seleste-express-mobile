@@ -18,14 +18,12 @@ class ItemFormScreen extends ConsumerStatefulWidget {
   const ItemFormScreen({
     super.key,
     required this.ordenId,
-    required this.ciudadDestino,
     required this.paisDestino,
     this.itemId,
   });
 
   final int ordenId;
-  final int ciudadDestino;
-  /// País de destino de la orden (`GT` o `US`); filtra tipos con tarifa.
+  /// País de destino de la orden (`GT` o `US`); filtra tipos y tarifa.
   final String paisDestino;
   final int? itemId;
 
@@ -152,13 +150,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   Future<void> _alCambiarProducto(int? producto) async {
     setState(() => _producto = producto);
-    if (producto == null || widget.ciudadDestino <= 0) {
+    if (producto == null) {
       return;
     }
     try {
       final tarifa = await ref
           .read(catalogosApiProvider)
-          .tarifa(producto: producto, ciudad: widget.ciudadDestino);
+          .tarifa(producto: producto, pais: widget.paisDestino);
       if (mounted) {
         setState(() {
           _tarifa.text = dinero(tarifa.monto);
@@ -168,9 +166,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     } on ApiException catch (error) {
       if (mounted && error.status == 404) {
         setState(
-          () => _avisoTarifa = widget.paisDestino == 'GT'
-              ? 'No hay tarifa nacional para Guatemala. Escríbela.'
-              : 'No hay tarifa para esta ciudad. Escríbela.',
+          () => _avisoTarifa =
+              'No hay tarifa para este producto en ${widget.paisDestino}. Escríbela.',
         );
       }
     }

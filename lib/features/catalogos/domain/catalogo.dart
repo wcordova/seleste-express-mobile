@@ -63,18 +63,18 @@ class Producto {
 class Tarifa {
   const Tarifa({
     required this.producto,
-    required this.ciudad,
+    required this.pais,
     required this.monto,
   });
 
   final int producto;
-  final int ciudad;
+  final String pais;
   final double monto;
 
   factory Tarifa.fromJson(Map<String, dynamic> json) {
     return Tarifa(
       producto: asInt(json['producto']),
-      ciudad: asInt(json['ciudad']),
+      pais: asString(json['pais']),
       monto: asDouble(json['monto']),
     );
   }

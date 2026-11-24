@@ -8,6 +8,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/marca.dart';
 import '../../../core/widgets/registro_tile.dart';
+import '../../catalogos/domain/catalogo.dart';
+import '../../catalogos/presentation/catalogos_controller.dart';
 import '../../clientes/domain/cliente.dart';
 import '../../embarques/data/embarques_api.dart';
 import '../../embarques/domain/embarque.dart';
@@ -298,6 +300,7 @@ class _PasoClientesState extends ConsumerState<_PasoClientes> {
   Widget build(BuildContext context) {
     final controlador = ref.read(wizardProvider(widget.clave).notifier);
     final data = widget.data;
+    final catalogo = ref.watch(catalogosProvider).valueOrNull;
     final embarqueActual =
         _embarques.any((item) => item.embarque == data.embarqueId)
         ? data.embarqueId
@@ -331,13 +334,27 @@ class _PasoClientesState extends ConsumerState<_PasoClientes> {
           cliente: data.origen,
           onPressed: () => _buscar(data.paisOrigen, controlador.elegirOrigen),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 8),
+        _CiudadEnvio(
+          pais: data.paisOrigen,
+          valor: data.ciudadOrigen,
+          ciudades: catalogo?.ciudadesDe(data.paisOrigen) ?? const [],
+          onChanged: controlador.elegirCiudadOrigen,
+        ),
+        const SizedBox(height: 12),
         _Lado(
           icono: Icons.place_outlined,
           titulo: 'Destino · ${nombrePais(data.paisDestino)}',
           cliente: data.destino,
           onPressed: () =>
               _buscar(data.paisDestino, controlador.elegirDestino),
+        ),
+        const SizedBox(height: 8),
+        _CiudadEnvio(
+          pais: data.paisDestino,
+          valor: data.ciudadDestino,
+          ciudades: catalogo?.ciudadesDe(data.paisDestino) ?? const [],
+          onChanged: controlador.elegirCiudadDestino,
         ),
         const SizedBox(height: 16),
         if (_cargando)
@@ -378,6 +395,44 @@ class _PasoClientesState extends ConsumerState<_PasoClientes> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CiudadEnvio extends StatelessWidget {
+  const _CiudadEnvio({
+    required this.pais,
+    required this.valor,
+    required this.ciudades,
+    required this.onChanged,
+  });
+
+  final String pais;
+  final int? valor;
+  final List<Ciudad> ciudades;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final etiqueta = pais == 'GT'
+        ? 'Departamento del envío'
+        : 'Ciudad del envío';
+    final elegido = ciudades.any((c) => c.ciudad == valor) ? valor : null;
+    return DropdownButtonFormField<int>(
+      key: ValueKey('ciudad-$pais-$elegido-${ciudades.length}'),
+      initialValue: elegido,
+      decoration: InputDecoration(
+        labelText: etiqueta,
+        helperText: 'Solo aplica a este envío, no al cliente.',
+      ),
+      items: [
+        for (final ciudad in ciudades)
+          DropdownMenuItem(
+            value: ciudad.ciudad,
+            child: Text(ciudad.nombre),
+          ),
+      ],
+      onChanged: onChanged,
     );
   }
 }
@@ -424,7 +479,6 @@ class _PasoItems extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controlador = ref.read(wizardProvider(clave).notifier);
     final ordenId = data.ordenId;
-    final ciudad = data.destino?.ciudad ?? 0;
     final pais = data.paisDestino;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -434,7 +488,7 @@ class _PasoItems extends ConsumerWidget {
               ? null
               : () async {
                   await context.push<ItemOrden>(
-                    '/ordenes/$ordenId/items/nuevo?ciudad=$ciudad&pais=$pais',
+                    '/ordenes/$ordenId/items/nuevo?pais=$pais',
                   );
                   await controlador.recargarItems();
                 },
@@ -465,7 +519,7 @@ class _PasoItems extends ConsumerWidget {
                 ? null
                 : () async {
                     await context.push<ItemOrden>(
-                      '/ordenes/$ordenId/items/${item.detalle}?ciudad=$ciudad&pais=$pais',
+                      '/ordenes/$ordenId/items/${item.detalle}?pais=$pais',
                     );
                     await controlador.recargarItems();
                   },

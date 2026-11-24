@@ -40,7 +40,7 @@ class CatalogosApi {
     return pagina.data;
   }
 
-  Future<Tarifa> tarifa({required int producto, required int ciudad}) {
-    return _api.getData('/api/v1/tarifa/$producto/$ciudad', Tarifa.fromJson);
+  Future<Tarifa> tarifa({required int producto, required String pais}) {
+    return _api.getData('/api/v1/tarifa/$producto/$pais', Tarifa.fromJson);
   }
 }
